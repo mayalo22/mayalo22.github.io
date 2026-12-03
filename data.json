@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T12:04:09.236Z",
+  "updatedAt": "2026-12-03T02:29:31.075Z",
   "directSales": {
     "price": 50,
     "shipping": 25,
@@ -49,7 +49,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 23,
+            "price": 20,
             "url": "https://bbooks.co.il/book/כוכבים-רואים-רק-בחושך"
           },
           {
@@ -71,7 +71,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 39,
+            "price": 40,
             "url": "https://bbooks.co.il/book/כוכבים-רואים-רק-בחושך"
           },
           {
@@ -138,7 +138,7 @@
         "print": [
           {
             "store": "עברית",
-            "price": 76.3,
+            "price": 49,
             "url": "https://www.e-vrit.co.il/product/41758/הכוכבים-2-הכוכב-הזוהר-שלי"
           },
           {
@@ -183,7 +183,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 23,
+            "price": 29,
             "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
           },
           {
@@ -193,7 +193,7 @@
           },
           {
             "store": "סטימצקי",
-            "price": 24,
+            "price": 28,
             "url": "https://www.steimatzky.co.il/012010524"
           }
         ],
@@ -205,12 +205,12 @@
           },
           {
             "store": "ביבוקס",
-            "price": 39,
+            "price": 49,
             "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
           },
           {
             "store": "סטימצקי",
-            "price": 54.5,
+            "price": 69,
             "url": "https://www.steimatzky.co.il/012010524"
           },
           {
