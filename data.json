@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T12:03:33.713Z",
+  "updatedAt": "2026-12-09T16:54:16.853Z",
   "directSales": {
     "price": 50,
     "shipping": 25,
@@ -71,7 +71,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 40,
+            "price": 49,
             "url": "https://bbooks.co.il/book/כוכבים-רואים-רק-בחושך"
           },
           {
@@ -143,7 +143,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 49,
+            "price": 44,
             "url": "https://bbooks.co.il/book/הכוכב-הזוהר-שלי"
           },
           {
@@ -183,7 +183,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 29,
+            "price": 24,
             "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
           },
           {
@@ -193,7 +193,7 @@
           },
           {
             "store": "סטימצקי",
-            "price": 28,
+            "price": 26,
             "url": "https://www.steimatzky.co.il/012010524"
           }
         ],
@@ -205,7 +205,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 49,
+            "price": 44,
             "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
           },
           {
