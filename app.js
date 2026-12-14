@@ -1,243 +1,375 @@
+// כל התוכן באתר מגיע מ־data.json, שמתעדכן אוטומטית (מחירים: GitHub Actions; תוכן: סוכן Claude מתוזמן).
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NEW_TAB = '<span class="sr-only"> (נפתח בחלון חדש)</span>';
+const heDate = (d, style = "long") => new Intl.DateTimeFormat("he-IL", { dateStyle: style, timeZone: "Asia/Jerusalem" }).format(new Date(d));
+const shekel = v => new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 1 }).format(v);
+
 const formatLabels = { digital: "דיגיטלי", print: "מודפס", audio: "קולי" };
 const formatOrder = ["digital", "print", "audio"];
 
-const money = value => value == null
-  ? '<span class="price-value unavailable">לא זמין</span>'
-  : `<span class="price-value">${new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 1 }).format(value)}</span>`;
-
-function priceRows(rows, book, format, directSales) {
-  const available = rows.filter(item => item.price != null);
-  if (format === "print" && directSales) {
-    available.unshift({
-      store: "רכישה ישירה מהסופרת",
-      price: directSales.price,
-      comparisonPrice: directSales.price + directSales.shipping,
-      note: `בתוספת ${directSales.shipping} ₪ משלוח`,
-      direct: true
+/* ---------- accessibility tools ---------- */
+function connectA11y() {
+  const saved = JSON.parse(localStorage.getItem("a11y") || "{}");
+  $$("[data-a11y]").forEach(btn => {
+    const key = btn.dataset.a11y;
+    const apply = on => {
+      document.documentElement.classList.toggle(`a11y-${key}`, on);
+      btn.setAttribute("aria-pressed", on);
+    };
+    apply(!!saved[key]);
+    btn.addEventListener("click", () => {
+      saved[key] = btn.getAttribute("aria-pressed") !== "true";
+      apply(saved[key]);
+      localStorage.setItem("a11y", JSON.stringify(saved));
     });
-  }
-  const bestPrice = Math.min(...available.map(item => Number(item.comparisonPrice ?? item.price)));
-  return available.map(item => {
-    const isBest = Number(item.comparisonPrice ?? item.price) === bestPrice;
-    const href = item.direct ? "#direct-order" : item.url;
-    const directAttributes = item.direct ? ` data-direct-order data-book-id="${book.id}" data-book-title="${book.title}"` : ' target="_blank" rel="noopener"';
-    return `
-    <a class="price-row${isBest ? " best-offer" : ""}${item.direct ? " direct-offer" : ""}" href="${href}"${directAttributes} aria-label="רכישת הספר ב${item.store} במחיר ${item.price} שקלים${item.note ? `, ${item.note}` : ""}${isBest ? ", ההצעה המשתלמת ביותר" : ""}">
-      <span class="store-cell"><span class="store-name">${item.store}</span>${item.note ? `<small>${item.note}</small>` : ""}</span>
-      ${money(item.price)}
-      <span class="buy-link">${isBest ? '<span class="best-badge">★ המחיר המשתלם ביותר</span>' : ""} ${item.direct ? "להזמנה" : "לרכישה ↗"}</span>
-    </a>`;
-  }).join("");
+  });
 }
 
-function renderBook(book, index, directSales) {
-  const availableFormats = formatOrder.filter(key => key === "print" && directSales || book.prices[key]?.some(p => p.price != null));
-  const initial = availableFormats[0];
-  const tabs = availableFormats.map(key => `
-    <button class="format-tab ${key === initial ? "active" : ""}" type="button" data-format="${key}" aria-pressed="${key === initial}">${formatLabels[key]}</button>`).join("");
-  const panels = availableFormats.map(key => `
-    <div class="price-panel" data-panel="${key}" ${key === initial ? "" : "hidden"}>${priceRows(book.prices[key] || [], book, key, directSales)}</div>`).join("");
-  const extras = book.extras?.length ? `<div class="book-extra">${book.extras.map(extra => `<a href="${extra.url}" target="_blank" rel="noopener">${extra.label}</a>`).join("")}</div>` : "";
+function connectNav() {
+  const toggle = $(".nav-toggle"), nav = $("#main-nav");
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", open);
+    nav.classList.toggle("open", open);
+  });
+  $$("a", nav).forEach(a => a.addEventListener("click", () => {
+    toggle.setAttribute("aria-expanded", "false");
+    nav.classList.remove("open");
+  }));
+  const header = $("#site-header");
+  addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 30), { passive: true });
+}
+
+/* ---------- series (סא"לית) ---------- */
+// הרשמה במייל לעדכון כשהסדרה עולה: כל הרשמה נשלחת למייל של מעיין (אותו שירות טפסים של ההזמנות)
+function connectSeriesSignup(series, email) {
+  const form = $("#series-signup");
+  form.hidden = false;
+  const status = $("#signup-status"), input = form.elements.email, btn = $("button", form);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (form.elements.website.value) return;
+    if (!input.value.trim() || !input.checkValidity()) {
+      status.textContent = "נא להזין כתובת מייל תקינה.";
+      input.setAttribute("aria-invalid", "true"); input.focus(); return;
+    }
+    input.removeAttribute("aria-invalid");
+    btn.disabled = true; status.textContent = "רושמת…";
+    try {
+      const r = await fetch(`https://formsubmit.co/ajax/${email}`, {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          _subject: `הרשמה חדשה לעדכונים על ${series.title}`, _template: "table", _captcha: "false",
+          "מייל": input.value.trim(), "נרשם/ה לעדכון על": `${series.title} ב־${series.platform}`
+        })
+      });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || res.success === false || res.success === "false") throw new Error();
+      form.reset();
+      status.textContent = `נרשמת! נשלח לך מייל ברגע ש${series.title} עולה ב־${series.platform}.`;
+      form.classList.add("done");
+    } catch {
+      status.textContent = "ההרשמה לא נקלטה כרגע. אפשר לנסות שוב בעוד רגע.";
+    }
+    btn.disabled = false;
+  });
+}
+
+function renderSeries(series, links, notifyEmail) {
+  if (!series) { $("#series").hidden = true; return; }
+  const live = series.status === "live" || (series.episodes || []).some(e => e.url);
+  if (series.platformLogo) $$(".v1-logo, .phone-v1").forEach(img => img.src = series.platformLogo);
+  $("#series-title").textContent = series.title;
+  $("#series-desc").textContent = series.description;
+  $("#series-eyebrow").textContent = live ? `סדרה חדשה · עכשיו ב־${series.platform}` : `סדרה חדשה · בקרוב ב־${series.platform}`;
+  $("#series-badge-sub").textContent = live ? "עכשיו" : "בקרוב";
+  $("#hero-series-link").textContent = `${series.title} · ${live ? "עכשיו" : "בקרוב"} ב־${series.platform}`;
+  $("#series").classList.toggle("is-live", live);
+
+  const actions = [];
+  if (live && series.url) actions.push(`<a class="btn btn-gold" href="${esc(series.url)}" target="_blank" rel="noopener">לצפייה בכל הפרקים ב־${esc(series.platform)}${NEW_TAB} ↗</a>`);
+  if (series.trailerUrl) actions.push(`<a class="btn btn-glass" href="${esc(series.trailerUrl)}" target="_blank" rel="noopener">לצפייה בטריילר${NEW_TAB} ↗</a>`);
+  $("#series-actions").innerHTML = actions.join("");
+  if (!live && notifyEmail) connectSeriesSignup(series, notifyEmail);
+
+  const eps = (series.episodes || []).filter(e => e.url);
+  const list = $("#episodes");
+  if (eps.length) {
+    list.innerHTML = eps.map((e, i) => `
+      <li><a class="episode" href="${esc(e.url)}" target="_blank" rel="noopener">
+        ${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : `<span class="ep-num" aria-hidden="true">${e.number ?? i + 1}</span>`}
+        <span class="ep-text"><small>פרק ${e.number ?? i + 1}${e.publishedAt ? ` · ${heDate(e.publishedAt, "medium")}` : ""}</small><strong>${esc(e.title || `פרק ${i + 1}`)}</strong></span>
+        <span class="ep-play" aria-hidden="true">▶</span>${NEW_TAB}
+      </a></li>`).join("");
+  } else {
+    // עדיין אין פרקים: פרקים נעולים להמחשה בתוך הטלפון
+    list.setAttribute("aria-label", "הפרקים יופיעו כאן כשהסדרה תעלה");
+    list.innerHTML = [1, 2, 3, 4].map(n => `
+      <li><span class="episode locked"><span class="ep-num" aria-hidden="true">${n}</span>
+        <span class="ep-text"><small>פרק ${n}</small><strong>בקרוב</strong></span><span class="ep-play" aria-hidden="true">🔒</span></span></li>`).join("");
+  }
+}
+
+/* ---------- cover carousel (כל הכריכות, מתעדכן לבד לפי data.json) ---------- */
+function renderCarousel(books) {
+  const stage = $("#cc-stage"), dots = $("#cc-dots"), caption = $("#cc-caption"), root = $(".cover-carousel");
+  const n = books.length;
+  let active = 0, timer = null;
+  stage.innerHTML = books.map((b, i) => `
+    <a class="cc-cover" href="#book-${esc(b.id)}" data-i="${i}" tabindex="-1">
+      <img src="${esc(b.cover)}" alt="עטיפת הספר ${esc(b.title)}" width="300" height="450">
+    </a>`).join("");
+  dots.innerHTML = books.map((b, i) => `<button type="button" class="cc-dot" data-i="${i}" aria-label="${esc(b.title)}"></button>`).join("");
+  const covers = $$(".cc-cover", stage), dotBtns = $$(".cc-dot", dots);
+  const show = i => {
+    active = (i + n) % n;
+    covers.forEach((c, k) => {
+      let o = k - active;
+      if (o > n / 2) o -= n;
+      if (o < -n / 2) o += n;
+      const abs = Math.abs(o);
+      // RTL: הספר הבא מופיע משמאל
+      c.style.transform = `translateX(${-o * 42}%) scale(${1 - abs * .16}) rotateY(${o * 14}deg)`;
+      c.style.zIndex = 10 - abs;
+      c.style.opacity = abs > 2 ? 0 : 1 - abs * .25;
+      c.style.pointerEvents = abs > 2 ? "none" : "";
+      c.tabIndex = o === 0 ? 0 : -1;
+      c.setAttribute("aria-hidden", o !== 0);
+      c.classList.toggle("is-active", o === 0);
+    });
+    dotBtns.forEach((d, k) => d.setAttribute("aria-current", k === active));
+    caption.textContent = books[active].title;
+  };
+  const stop = () => { clearInterval(timer); timer = null; };
+  const play = () => {
+    stop();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("a11y-motion");
+    if (!reduced) timer = setInterval(() => show(active + 1), 4500);
+  };
+  $("#cc-next").addEventListener("click", () => { show(active + 1); stop(); });
+  $("#cc-prev").addEventListener("click", () => { show(active - 1); stop(); });
+  dotBtns.forEach(d => d.addEventListener("click", () => { show(+d.dataset.i); stop(); }));
+  covers.forEach(c => c.addEventListener("click", e => {
+    const i = +c.dataset.i;
+    if (i !== active) { e.preventDefault(); show(i); stop(); }
+  }));
+  root.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { show(active + 1); stop(); }
+    if (e.key === "ArrowRight") { show(active - 1); stop(); }
+  });
+  let startX = null;
+  stage.addEventListener("pointerdown", e => { startX = e.clientX; });
+  stage.addEventListener("pointerup", e => {
+    if (startX === null) return;
+    const dx = e.clientX - startX; startX = null;
+    if (Math.abs(dx) > 40) { show(active + (dx < 0 ? 1 : -1)); stop(); }
+  });
+  root.addEventListener("mouseenter", stop);
+  root.addEventListener("focusin", stop);
+  show(0); play();
+}
+
+/* ---------- books ---------- */
+function offersFor(book, format, direct) {
+  const rows = (book.prices[format] || []).filter(o => o.price != null).map(o => ({ ...o }));
+  if (format === "print" && direct) rows.unshift({ store: "ישירות מהסופרת", price: direct.price, compare: direct.price + direct.shipping, note: `+ ${direct.shipping} ₪ משלוח`, direct: true });
+  const best = Math.min(...rows.map(o => o.compare ?? o.price));
+  return rows.map(o => ({ ...o, best: (o.compare ?? o.price) === best }));
+}
+
+function renderBook(book, index, direct) {
+  const formats = formatOrder.filter(f => (f === "print" && direct) || book.prices[f]?.some(p => p.price != null));
+  const tabs = formats.map((f, i) => `<button role="tab" type="button" id="tab-${book.id}-${f}" aria-controls="panel-${book.id}-${f}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-format="${f}">${formatLabels[f]}</button>`).join("");
+  const panels = formats.map((f, i) => `
+    <div role="tabpanel" id="panel-${book.id}-${f}" aria-labelledby="tab-${book.id}-${f}" ${i ? "hidden" : ""}>
+      <ul class="offers">${offersFor(book, f, direct).map(o => `
+        <li><a class="offer${o.best ? " best" : ""}${o.direct ? " direct" : ""}" href="${o.direct ? "#direct-shop" : esc(o.url)}" ${o.direct ? `data-direct-order data-book-id="${esc(book.id)}"` : 'target="_blank" rel="noopener"'}>
+          <span class="offer-store">${esc(o.store)}${o.note ? `<small>${esc(o.note)}</small>` : ""}</span>
+          <span class="offer-price">${shekel(o.price)}</span>
+          <span class="offer-cta">${o.best ? '<span class="best-badge">★ הכי משתלם</span>' : ""}${o.direct ? "להזמנה" : `לרכישה${NEW_TAB} ↗`}</span>
+        </a></li>`).join("")}
+      </ul>
+    </div>`).join("");
+  const extras = (book.extras || []).map(x => `<a class="text-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}${NEW_TAB}</a>`).join("");
   return `
-    <article class="book reveal" id="book-${book.id}">
-      <div class="book-cover-wrap" data-number="0${index + 1}"><img src="${book.cover}" alt="עטיפת ${book.title}" loading="lazy"></div>
-      <div class="book-meta">
-        <p class="book-kicker">${book.kicker}</p>
-        <h3>${book.title}</h3>
-        <p class="book-description">${book.description}</p>
-        <div class="tags">${book.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
-        <div class="format-tabs" role="tablist" aria-label="פורמט הספר">${tabs}</div>
-        <div class="price-list">${panels}</div>
-        ${extras}
+    <article class="book" id="book-${esc(book.id)}" aria-labelledby="title-${esc(book.id)}">
+      <div class="book-cover"><img src="${esc(book.cover)}" alt="עטיפת הספר ${esc(book.title)}" loading="lazy" width="300" height="450"><span class="book-num" aria-hidden="true">0${index + 1}</span></div>
+      <div class="book-body">
+        <p class="book-kicker">${esc(book.kicker)}</p>
+        <h3 id="title-${esc(book.id)}">${esc(book.title)}</h3>
+        <p class="book-desc">${esc(book.description)}</p>
+        <ul class="tags" aria-label="תגיות">${book.tags.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+        <div class="tabs" role="tablist" aria-label="פורמט של ${esc(book.title)}">${tabs}</div>
+        ${panels}
+        ${extras ? `<div class="book-extras">${extras}</div>` : ""}
       </div>
     </article>`;
 }
 
 function connectTabs() {
-  document.querySelectorAll(".book").forEach(book => {
-    book.querySelectorAll(".format-tab").forEach(tab => tab.addEventListener("click", () => {
-      const format = tab.dataset.format;
-      book.querySelectorAll(".format-tab").forEach(button => {
-        const active = button === tab;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", active);
+  $$('[role="tablist"]').forEach(list => {
+    const tabs = $$('[role="tab"]', list);
+    const select = tab => tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", e => {
+        // RTL: חץ שמאלה = הבא
+        const step = { ArrowLeft: 1, ArrowRight: -1, Home: -i, End: tabs.length - 1 - i }[e.key];
+        if (step === undefined) return;
+        e.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        select(next); next.focus();
       });
-      book.querySelectorAll(".price-panel").forEach(panel => panel.hidden = panel.dataset.panel !== format);
-    }));
+    });
   });
 }
 
-function directOrderItems(books, directSales) {
-  const bookItems = books.map(book => ({ ...book, price: directSales.price, kind: "book" }));
-  const packages = (directSales.launchPackages || []).map(item => ({ ...item, kind: "package" }));
-  return [...bookItems, ...packages];
+/* ---------- projects + news ---------- */
+function renderProjects(projects) {
+  if (!projects?.length) { $("#projects").hidden = true; return; }
+  $("#projects-list").innerHTML = projects.map(p => `
+    <article class="project">
+      ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<div class="project-art" aria-hidden="true">✦</div>`}
+      <div><p class="book-kicker">${esc(p.kind)}</p><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p>
+      ${p.url ? `<a class="btn btn-glass" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.cta || "לפרטים")}${NEW_TAB} ↗</a>` : ""}</div>
+    </article>`).join("");
 }
 
-function renderDirectShop(items) {
-  document.querySelector("#direct-shop-books").innerHTML = items.map(item => `
-    <button class="direct-shop-book${item.kind === "package" ? " launch-package-card" : ""}" type="button" data-direct-shop-item="${item.id}" aria-label="הזמנת ${item.title} ישירות מהסופרת">
-      <img src="${item.cover}" alt="${item.kind === "package" ? "" : "עטיפת"} ${item.title}" loading="lazy">
-      <span>${item.kind === "package" ? '<em>מהדורה מצומצמת</em>' : ""}<strong>${item.title}</strong><small>${item.price} ₪</small></span>
+function renderSocial(links) {
+  const items = [
+    ["whatsapp", "קבוצת הוואטסאפ", "◉"], ["instagram", "אינסטגרם", "◎"],
+    ["tiktok", "טיקטוק", "♪"], ["facebook", "פייסבוק", "f"], ["linktree", "כל הקישורים", "✦"]
+  ].filter(([k]) => links[k]);
+  $("#social-links").innerHTML = items.map(([k, label, icon]) => `<li><a href="${esc(links[k])}" target="_blank" rel="noopener"><span aria-hidden="true">${icon}</span>${label}${NEW_TAB}</a></li>`).join("");
+}
+
+/* ---------- direct shop (לוגיקת ההזמנה מהאתר הקודם) ---------- */
+function directItems(books, d) {
+  return [...books.map(b => ({ ...b, price: d.price, kind: "book" })), ...(d.launchPackages || []).map(p => ({ ...p, kind: "package" }))];
+}
+
+function renderShop(items) {
+  $("#direct-shop-books").innerHTML = items.map(it => `
+    <button class="shop-item${it.kind === "package" ? " package" : ""}" type="button" data-direct-shop-item="${esc(it.id)}">
+      <img src="${esc(it.cover)}" alt="" loading="lazy">
+      <span>${it.kind === "package" ? "<em>מהדורה מצומצמת</em>" : ""}<strong>${esc(it.title)}</strong><small>${it.price} ₪</small></span>
+      <span class="sr-only">, להזמנה ישירה</span>
     </button>`).join("");
 }
 
-function createOrderNumber() {
+function orderNumber() {
   const date = new Date().toISOString().slice(2, 10).replaceAll("-", "");
-  const values = new Uint32Array(1);
-  if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(values);
-  else values[0] = Math.floor(Math.random() * 0xffffffff);
-  return `MG-${date}-${values[0].toString(36).slice(0, 5).toUpperCase().padStart(5, "0")}`;
+  const v = new Uint32Array(1); crypto.getRandomValues(v);
+  return `MG-${date}-${v[0].toString(36).slice(0, 5).toUpperCase().padStart(5, "0")}`;
 }
 
-function connectDirectOrders(directSales, books, items) {
-  const dialog = document.querySelector("#direct-order-dialog");
-  const form = document.querySelector("#direct-order-form");
-  const payment = document.querySelector("#order-payment");
-  const options = document.querySelector("#order-book-options");
-  const status = document.querySelector("#order-form-status");
-  const submitButton = form.querySelector(".order-submit");
-  const itemsById = new Map(items.map(item => [item.id, item]));
+function connectOrders(d, books, items) {
+  const dialog = $("#direct-order-dialog"), form = $("#direct-order-form"), payment = $("#order-payment");
+  const status = $("#order-form-status"), submit = $(".order-submit", form);
+  const byId = new Map(items.map(i => [i.id, i]));
+  let opener = null;
 
-  options.innerHTML = items.map(item => `
-    <label class="order-book-option${item.kind === "package" ? " launch-package-option" : ""}">
-      <input type="checkbox" name="orderedItems" value="${item.id}">
-      <img src="${item.cover}" alt="" loading="lazy">
-      <span><strong>${item.title}</strong><small>${item.price} ₪${item.kind === "package" ? " · מארז מצומצם" : ""}</small></span>
-    </label>`).join("");
+  $("#order-book-options").innerHTML = items.map(it => `
+    <label class="order-option"><input type="checkbox" name="orderedItems" value="${esc(it.id)}">
+      <img src="${esc(it.cover)}" alt="" loading="lazy"><span><strong>${esc(it.title)}</strong><small>${it.price} ₪${it.kind === "package" ? " · מארז מצומצם" : ""}</small></span></label>`).join("");
 
-  const selectedItems = () => [...form.querySelectorAll('input[name="orderedItems"]:checked')]
-    .map(input => itemsById.get(input.value))
-    .filter(Boolean);
-
-  const updateSummary = () => {
-    const selected = selectedItems();
-    const productsTotal = selected.reduce((sum, item) => sum + item.price, 0);
-    const shipping = selected.length ? directSales.shipping : 0;
-    document.querySelector("#order-selection-text").textContent = selected.length
-      ? selected.map(item => item.title).join(" · ")
-      : "יש לבחור לפחות ספר או מארז אחד";
-    document.querySelector("#order-price-breakdown").textContent = selected.length
-      ? `מוצרים: ${productsTotal} ₪ · משלוח אחד: ${shipping} ₪`
-      : "";
-    document.querySelector("#order-total").textContent = selected.length ? `סה״כ: ${productsTotal + shipping} ₪` : "";
+  const selected = () => $$('input[name="orderedItems"]:checked', form).map(i => byId.get(i.value)).filter(Boolean);
+  const update = () => {
+    const s = selected(), sum = s.reduce((a, i) => a + i.price, 0), ship = s.length ? d.shipping : 0;
+    $("#order-selection-text").textContent = s.length ? s.map(i => i.title).join(" · ") : "יש לבחור לפחות ספר אחד";
+    $("#order-price-breakdown").textContent = s.length ? `מוצרים: ${sum} ₪ · משלוח: ${ship} ₪` : "";
+    $("#order-total").textContent = s.length ? `סה״כ: ${sum + ship} ₪` : "";
   };
-
-  const openOrder = selectedIds => {
+  const open = (ids, from) => {
+    opener = from;
     form.reset();
-    form.querySelectorAll('input[name="orderedItems"]').forEach(input => {
-      input.checked = selectedIds.includes(input.value);
-    });
-    status.textContent = "";
-    submitButton.disabled = false;
-    submitButton.textContent = "אישור ההזמנה וקבלת מספר הזמנה";
-    form.hidden = false;
-    payment.hidden = true;
-    updateSummary();
-    dialog.showModal();
+    $$('input[name="orderedItems"]', form).forEach(i => i.checked = ids.includes(i.value));
+    status.textContent = ""; submit.disabled = false; submit.textContent = "אישור ההזמנה וקבלת מספר הזמנה";
+    form.hidden = false; payment.hidden = true;
+    update(); dialog.showModal();
   };
 
-  document.querySelectorAll("[data-direct-order]").forEach(trigger => trigger.addEventListener("click", event => {
-    event.preventDefault();
-    openOrder([trigger.dataset.bookId]);
-  }));
-  document.querySelectorAll("[data-direct-shop-item]").forEach(trigger => trigger.addEventListener("click", () => openOrder([trigger.dataset.directShopItem])));
-  document.querySelector("[data-open-direct-shop]").addEventListener("click", () => openOrder(books.map(book => book.id)));
-  options.addEventListener("change", updateSummary);
+  $$("[data-direct-order]").forEach(t => t.addEventListener("click", e => { e.preventDefault(); open([t.dataset.bookId], t); }));
+  $$("[data-direct-shop-item]").forEach(t => t.addEventListener("click", () => open([t.dataset.directShopItem], t)));
+  $("[data-open-direct-shop]").addEventListener("click", e => open(books.map(b => b.id), e.currentTarget));
+  $("#order-book-options").addEventListener("change", update);
+  $("[data-close-order]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => opener?.focus());
 
-  document.querySelector("[data-close-order]").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", event => {
-    if (event.target === dialog) dialog.close();
-  });
+  $("#order-bit").href = d.bitUrl; $("#order-bit-qr").src = d.bitQr;
+  $("#order-paybox").href = d.payboxUrl; $("#order-paybox-qr").src = d.payboxQr;
 
-  document.querySelector("#order-bit").href = directSales.bitUrl;
-  document.querySelector("#order-bit-qr").src = directSales.bitQr;
-  document.querySelector("#order-paybox").href = directSales.payboxUrl;
-  document.querySelector("#order-paybox-qr").src = directSales.payboxQr;
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
     if (form.elements.website.value) return;
-    const selected = selectedItems();
-    if (!selected.length) {
-      status.textContent = "יש לבחור לפחות ספר או מארז אחד.";
-      form.querySelector('input[name="orderedItems"]')?.focus();
-      return;
-    }
-    const fields = new FormData(form);
-    const productsTotal = selected.reduce((sum, item) => sum + item.price, 0);
-    const total = productsTotal + directSales.shipping;
-    const orderNumber = createOrderNumber();
-    const itemTitles = selected.map(item => `${item.title} (${item.price} ₪)`).join(", ");
-    const message = [
-      `היי מעיין, ההזמנה שלי היא ${orderNumber}`,
-      `מוצרים: ${itemTitles}`,
-      `סה״כ: ${total} ₪`
-    ].join("\n");
-
-    submitButton.disabled = true;
-    submitButton.textContent = "שולחת את ההזמנה…";
-    status.textContent = "";
-
+    const s = selected();
+    if (!s.length) { status.textContent = "יש לבחור לפחות ספר אחד."; $('input[name="orderedItems"]', form)?.focus(); return; }
+    const missing = ["fullName", "address", "phone"].map(n => form.elements[n]).find(f => !f.value.trim());
+    if (missing) { status.textContent = "נא למלא את כל השדות: שם, כתובת וטלפון."; missing.focus(); return; }
+    const f = new FormData(form), sum = s.reduce((a, i) => a + i.price, 0), total = sum + d.shipping, num = orderNumber();
+    const titles = s.map(i => `${i.title} (${i.price} ₪)`).join(", ");
+    submit.disabled = true; submit.textContent = "שולחת את ההזמנה…"; status.textContent = "";
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${directSales.orderEmail}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+      const r = await fetch(`https://formsubmit.co/ajax/${d.orderEmail}`, {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          _subject: `הזמנה חדשה מהאתר — ${orderNumber}`,
-          _template: "table",
-          _captcha: "false",
-          _url: "https://mayalo22.github.io/#direct-shop",
-          "מספר הזמנה": orderNumber,
-          "מוצרים": itemTitles,
-          "כמות מוצרים": selected.length,
-          "מחיר מוצרים": `${productsTotal} ₪`,
-          "משלוח": `${directSales.shipping} ₪`,
-          "סה״כ לתשלום": `${total} ₪`,
-          "שם מלא": fields.get("fullName"),
-          "כתובת מלאה": fields.get("address"),
-          "טלפון": fields.get("phone")
+          _subject: `הזמנה חדשה מהאתר — ${num}`, _template: "table", _captcha: "false", _url: "https://mayalo22.github.io/#direct-shop",
+          "מספר הזמנה": num, "מוצרים": titles, "כמות מוצרים": s.length, "מחיר מוצרים": `${sum} ₪`,
+          "משלוח": `${d.shipping} ₪`, "סה״כ לתשלום": `${total} ₪`,
+          "שם מלא": f.get("fullName"), "כתובת מלאה": f.get("address"), "טלפון": f.get("phone")
         })
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.success === false || result.success === "false") throw new Error("order email failed");
-
-      document.querySelector("#order-number").textContent = orderNumber;
-      document.querySelector("#payment-total").textContent = `${total} ₪`;
-      document.querySelector("#order-whatsapp").href = `https://wa.me/${directSales.whatsappNumber}?text=${encodeURIComponent(message)}`;
-      form.hidden = true;
-      payment.hidden = false;
-    } catch (error) {
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || res.success === false || res.success === "false") throw new Error("order failed");
+      $("#order-number").textContent = num;
+      $("#payment-total").textContent = `${total} ₪`;
+      $("#order-whatsapp").href = `https://wa.me/${d.whatsappNumber}?text=${encodeURIComponent(`היי מעיין, ההזמנה שלי היא ${num}\nמוצרים: ${titles}\nסה״כ: ${total} ₪`)}`;
+      form.hidden = true; payment.hidden = false; payment.focus();
+    } catch {
       status.textContent = "לא הצלחנו לשלוח את ההזמנה כרגע. בדקו את החיבור ונסו שוב.";
-      submitButton.disabled = false;
-      submitButton.textContent = "ניסיון נוסף לשליחת ההזמנה";
+      submit.disabled = false; submit.textContent = "ניסיון נוסף";
     }
   });
 }
 
+/* ---------- reveal on scroll ---------- */
 function connectReveal() {
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
-  }), { threshold: .12 });
-  document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+  const els = $$(".book, .project, .post, .section-head, .series-inner, .shop-copy, .community-card");
+  els.forEach(el => el.classList.add("reveal"));
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); } }), { threshold: .1 });
+  els.forEach(el => io.observe(el));
 }
 
 async function init() {
+  connectA11y(); connectNav();
+  $("#year").textContent = new Date().getFullYear();
   try {
-    const response = await fetch("data.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("data unavailable");
-    const data = await response.json();
-    const directItems = directOrderItems(data.books, data.directSales);
-    document.querySelector("#books-list").innerHTML = data.books.map((book, index) => renderBook(book, index, data.directSales)).join("");
-    renderDirectShop(directItems);
+    const r = await fetch("data.json", { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    const links = data.links || {};
+    renderSeries(data.series, links, data.directSales?.orderEmail);
+    renderCarousel(data.books);
+    $("#books-list").innerHTML = data.books.map((b, i) => renderBook(b, i, data.directSales)).join("");
+    $("#books-list").setAttribute("aria-busy", "false");
     connectTabs();
-    connectDirectOrders(data.directSales, data.books, directItems);
-    const date = new Date(data.updatedAt);
-    document.querySelector("#price-status").textContent = `המחירים נבדקו לאחרונה ב־${new Intl.DateTimeFormat("he-IL", { dateStyle: "long", timeZone: "Asia/Jerusalem" }).format(date)} · המחיר הקובע הוא המחיר באתר החנות בעת הרכישה.`;
-  } catch (error) {
-    document.querySelector("#books-list").innerHTML = "<p>לא הצלחנו לטעון את המחירים כרגע. אפשר לנסות לרענן את הדף.</p>";
-    document.querySelector("#price-status").textContent = "המחירים לא נטענו.";
+    const items = directItems(data.books, data.directSales);
+    renderShop(items);
+    connectOrders(data.directSales, data.books, items);
+    renderProjects(data.projects);
+    renderSocial(links);
+    $("#price-status").textContent = "המחיר הקובע הוא המחיר באתר החנות בזמן הרכישה.";
+  } catch {
+    $("#books-list").innerHTML = "<p>לא הצלחנו לטעון את התוכן כרגע. אפשר לרענן את הדף.</p>";
   }
-  document.querySelector("#year").textContent = new Date().getFullYear();
   connectReveal();
 }
 

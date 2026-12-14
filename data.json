@@ -11,17 +11,158 @@
     "payboxUrl": "https://flowto.it/ey0ypKSZdG",
     "whatsappNumber": "972502410393",
     "orderEmail": "mayalo22@gmail.com",
-    "launchPackages": [
-      {
-        "id": "limited-launch-package",
-        "title": "מארז ההשקה המצומצמת",
-        "price": 75,
-        "cover": "assets/shining-star.jpg",
-        "description": "מארז השקה במהדורה מצומצמת"
-      }
-    ]
+    "launchPackages": []
   },
   "books": [
+    {
+      "id": "transparent",
+      "title": "ילדה שקופה",
+      "kicker": "רומן התבגרות · בהשראת סיפור אמיתי",
+      "cover": "assets/transparent-girl.jpg",
+      "description": "מאיה לוטם רק רוצה לעבור את התיכון בשלום, אבל כשהאהבה מתפרקת והכול סוער סביבה, היא צריכה לגלות מי באמת רואה אותה. סיפור על חרם, זהות, שבר והכוח למצוא התחלה חדשה.",
+      "tags": [
+        "התבגרות",
+        "אוטו־פיקשן",
+        "צמיחה ממשבר",
+        "פרוזה מקור"
+      ],
+      "extras": [],
+      "prices": {
+        "digital": [
+          {
+            "store": "עברית",
+            "price": 27,
+            "url": "https://www.e-vrit.co.il/product/36953/ילדה-שקופה"
+          },
+          {
+            "store": "ביבוקס",
+            "price": null,
+            "url": "https://bbooks.co.il/מחברים/מעיין-גלעד"
+          },
+          {
+            "store": "אינדיבוק",
+            "price": null,
+            "url": "https://indiebook.co.il"
+          },
+          {
+            "store": "סטימצקי",
+            "price": null,
+            "url": "https://www.steimatzky.co.il"
+          }
+        ],
+        "print": [
+          {
+            "store": "דברת אוהב עמי",
+            "price": 50,
+            "url": "https://dovrati.com/product/ילדה-שקופה"
+          },
+          {
+            "store": "עברית",
+            "price": null,
+            "url": "https://www.e-vrit.co.il/product/36953/ילדה-שקופה"
+          },
+          {
+            "store": "ביבוקס",
+            "price": null,
+            "url": "https://bbooks.co.il/מחברים/מעיין-גלעד"
+          },
+          {
+            "store": "סטימצקי",
+            "price": null,
+            "url": "https://www.steimatzky.co.il"
+          },
+          {
+            "store": "צומת ספרים",
+            "price": null,
+            "url": "https://www.booknet.co.il"
+          }
+        ],
+        "audio": [
+          {
+            "store": "עברית",
+            "price": null,
+            "url": "https://www.e-vrit.co.il/product/36953/ילדה-שקופה"
+          },
+          {
+            "store": "ביבוקס",
+            "price": null,
+            "url": "https://bbooks.co.il/מחברים/מעיין-גלעד"
+          }
+        ]
+      }
+    },
+    {
+      "id": "never",
+      "title": "לא אוותר לעולם",
+      "kicker": "רומן רומנטי עכשווי · ספר עצמאי",
+      "cover": "assets/never-give-up.jpg",
+      "description": "נעמי היא קצינה בכירה, אם ואשת קריירה שנמצאת בדיוק במקום שעליו חלמה. ואז מגיע גיא — חייל צעיר שמערער את כל מה שידעה על חובה, משפחה והלב. אהבה אסורה שנולדת מתוך כאב ונוגעת באמת שאי־אפשר לעצור.",
+      "tags": [
+        "אהבה אסורה",
+        "רומנטיקה בצבא",
+        "פער גילים הפוך",
+        "18+"
+      ],
+      "extras": [],
+      "prices": {
+        "digital": [
+          {
+            "store": "עברית",
+            "price": 25,
+            "url": "https://www.e-vrit.co.il/product/38170/לא-אוותר-לעולם"
+          },
+          {
+            "store": "ביבוקס",
+            "price": 24,
+            "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
+          },
+          {
+            "store": "אינדיבוק",
+            "price": 22,
+            "url": "https://indiebook.co.il/shop/לא-אוותר-לעולם-עותק"
+          },
+          {
+            "store": "סטימצקי",
+            "price": 26,
+            "url": "https://www.steimatzky.co.il/012010524"
+          }
+        ],
+        "print": [
+          {
+            "store": "עברית",
+            "price": 76.3,
+            "url": "https://www.e-vrit.co.il/product/38170/לא-אוותר-לעולם"
+          },
+          {
+            "store": "ביבוקס",
+            "price": 44,
+            "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
+          },
+          {
+            "store": "סטימצקי",
+            "price": 69,
+            "url": "https://www.steimatzky.co.il/012010524"
+          },
+          {
+            "store": "צומת ספרים",
+            "price": 109,
+            "url": "https://www.booknet.co.il/מוצרים/לא-אוותר-לעולם-מהדורה-חדשה-160100000123"
+          }
+        ],
+        "audio": [
+          {
+            "store": "עברית",
+            "price": null,
+            "url": "https://www.e-vrit.co.il/product/38170/לא-אוותר-לעולם"
+          },
+          {
+            "store": "ביבוקס",
+            "price": null,
+            "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
+          }
+        ]
+      }
+    },
     {
       "id": "stars",
       "title": "כוכבים רואים רק בחושך",
@@ -160,155 +301,6 @@
           }
         ]
       }
-    },
-    {
-      "id": "never",
-      "title": "לא אוותר לעולם",
-      "kicker": "רומן רומנטי עכשווי · ספר עצמאי",
-      "cover": "assets/never-give-up.jpg",
-      "description": "נעמי היא קצינה בכירה, אם ואשת קריירה שנמצאת בדיוק במקום שעליו חלמה. ואז מגיע גיא — חייל צעיר שמערער את כל מה שידעה על חובה, משפחה והלב. אהבה אסורה שנולדת מתוך כאב ונוגעת באמת שאי־אפשר לעצור.",
-      "tags": [
-        "אהבה אסורה",
-        "רומנטיקה בצבא",
-        "פער גילים הפוך",
-        "18+"
-      ],
-      "extras": [],
-      "prices": {
-        "digital": [
-          {
-            "store": "עברית",
-            "price": 25,
-            "url": "https://www.e-vrit.co.il/product/38170/לא-אוותר-לעולם"
-          },
-          {
-            "store": "ביבוקס",
-            "price": 24,
-            "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
-          },
-          {
-            "store": "אינדיבוק",
-            "price": 22,
-            "url": "https://indiebook.co.il/shop/לא-אוותר-לעולם-עותק"
-          },
-          {
-            "store": "סטימצקי",
-            "price": 26,
-            "url": "https://www.steimatzky.co.il/012010524"
-          }
-        ],
-        "print": [
-          {
-            "store": "עברית",
-            "price": 76.3,
-            "url": "https://www.e-vrit.co.il/product/38170/לא-אוותר-לעולם"
-          },
-          {
-            "store": "ביבוקס",
-            "price": 44,
-            "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
-          },
-          {
-            "store": "סטימצקי",
-            "price": 69,
-            "url": "https://www.steimatzky.co.il/012010524"
-          },
-          {
-            "store": "צומת ספרים",
-            "price": 109,
-            "url": "https://www.booknet.co.il/מוצרים/לא-אוותר-לעולם-מהדורה-חדשה-160100000123"
-          }
-        ],
-        "audio": [
-          {
-            "store": "עברית",
-            "price": null,
-            "url": "https://www.e-vrit.co.il/product/38170/לא-אוותר-לעולם"
-          },
-          {
-            "store": "ביבוקס",
-            "price": null,
-            "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
-          }
-        ]
-      }
-    },
-    {
-      "id": "transparent",
-      "title": "ילדה שקופה",
-      "kicker": "רומן התבגרות · בהשראת סיפור אמיתי",
-      "cover": "assets/transparent-girl.jpg",
-      "description": "מאיה לוטם רק רוצה לעבור את התיכון בשלום, אבל כשהאהבה מתפרקת והכול סוער סביבה, היא צריכה לגלות מי באמת רואה אותה. סיפור על חרם, זהות, שבר והכוח למצוא התחלה חדשה.",
-      "tags": [
-        "התבגרות",
-        "אוטו־פיקשן",
-        "צמיחה ממשבר",
-        "פרוזה מקור"
-      ],
-      "extras": [],
-      "prices": {
-        "digital": [
-          {
-            "store": "עברית",
-            "price": 27,
-            "url": "https://www.e-vrit.co.il/product/36953/ילדה-שקופה"
-          },
-          {
-            "store": "ביבוקס",
-            "price": null,
-            "url": "https://bbooks.co.il/מחברים/מעיין-גלעד"
-          },
-          {
-            "store": "אינדיבוק",
-            "price": null,
-            "url": "https://indiebook.co.il"
-          },
-          {
-            "store": "סטימצקי",
-            "price": null,
-            "url": "https://www.steimatzky.co.il"
-          }
-        ],
-        "print": [
-          {
-            "store": "דברת אוהב עמי",
-            "price": 50,
-            "url": "https://dovrati.com/product/ילדה-שקופה"
-          },
-          {
-            "store": "עברית",
-            "price": null,
-            "url": "https://www.e-vrit.co.il/product/36953/ילדה-שקופה"
-          },
-          {
-            "store": "ביבוקס",
-            "price": null,
-            "url": "https://bbooks.co.il/מחברים/מעיין-גלעד"
-          },
-          {
-            "store": "סטימצקי",
-            "price": null,
-            "url": "https://www.steimatzky.co.il"
-          },
-          {
-            "store": "צומת ספרים",
-            "price": null,
-            "url": "https://www.booknet.co.il"
-          }
-        ],
-        "audio": [
-          {
-            "store": "עברית",
-            "price": null,
-            "url": "https://www.e-vrit.co.il/product/36953/ילדה-שקופה"
-          },
-          {
-            "store": "ביבוקס",
-            "price": null,
-            "url": "https://bbooks.co.il/מחברים/מעיין-גלעד"
-          }
-        ]
-      }
     }
   ],
   "instagram": [
@@ -360,5 +352,34 @@
       "isVideo": false,
       "publishedAt": "2026-07-19T15:26:20.000Z"
     }
-  ]
+  ],
+  "series": {
+    "title": "סא״לית",
+    "platform": "V1",
+    "status": "coming-soon",
+    "tagline": "הסדרה החדשה שלי — בקרוב ב־V1",
+    "description": "סדרת דרמה חדשה בפרקים קצרים, שתעלה בקרוב באפליקציית V1.",
+    "url": "",
+    "trailerUrl": "",
+    "poster": "",
+    "episodes": [],
+    "platformLogo": "assets/v1-logo.jpg"
+  },
+  "projects": [
+    {
+      "id": "stars-game",
+      "title": "המשחק של „כוכבים רואים רק בחושך”",
+      "kind": "משחק אינטראקטיבי",
+      "description": "חוויית משחק קטנה שנולדה מתוך הספר. הכירו את העולם והדמויות בדרך קצת אחרת — בלי ספוילרים.",
+      "url": "https://kochavim-bachoshech-game.mayalo.chatgpt.site/",
+      "cta": "כניסה למשחק"
+    }
+  ],
+  "links": {
+    "whatsapp": "https://chat.whatsapp.com/LPQ618mz1UsBhfV7orMoNE",
+    "instagram": "https://www.instagram.com/maayan_gilad_writing/",
+    "facebook": "https://www.facebook.com/mayalo/",
+    "tiktok": "https://tiktok.com/@maayan_gilad_writing",
+    "linktree": "https://linktr.ee/maayan_gilad"
+  }
 }
