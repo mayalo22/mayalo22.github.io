@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T18:24:15.374Z",
+  "updatedAt": "2026-12-15T23:18:01.075Z",
   "directSales": {
     "price": 50,
     "shipping": 25,
@@ -130,7 +130,7 @@
         "print": [
           {
             "store": "עברית",
-            "price": 76.3,
+            "price": 59,
             "url": "https://www.e-vrit.co.il/product/38170/לא-אוותר-לעולם"
           },
           {
@@ -207,12 +207,12 @@
         "print": [
           {
             "store": "עברית",
-            "price": 68.6,
+            "price": 49,
             "url": "https://www.e-vrit.co.il/product/39908/הכוכבים-1-כוכבים-רואים-רק-בחושך"
           },
           {
             "store": "ביבוקס",
-            "price": 49,
+            "price": 44,
             "url": "https://bbooks.co.il/book/כוכבים-רואים-רק-בחושך"
           },
           {
