@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T09:20:27.820Z",
+  "updatedAt": "2026-12-22T10:23:02.293Z",
   "directSales": {
     "price": 50,
     "shipping": 25,
@@ -135,7 +135,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 44,
+            "price": 49,
             "url": "https://bbooks.co.il/book/לא-אוותר-לעולם"
           },
           {
@@ -212,7 +212,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 44,
+            "price": 49,
             "url": "https://bbooks.co.il/book/כוכבים-רואים-רק-בחושך"
           },
           {
@@ -284,7 +284,7 @@
           },
           {
             "store": "ביבוקס",
-            "price": 44,
+            "price": 49,
             "url": "https://bbooks.co.il/book/הכוכב-הזוהר-שלי"
           },
           {
