@@ -42,7 +42,7 @@ function connectNav() {
   addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 30), { passive: true });
 }
 
-/* ---------- series (סא"לית) ---------- */
+/* ---------- series (הסא״לית) ---------- */
 // הרשמה במייל לעדכון כשהסדרה עולה: כל הרשמה נשלחת למייל של מעיין (אותו שירות טפסים של ההזמנות)
 function connectSeriesSignup(series, email) {
   const form = $("#series-signup");
