@@ -363,7 +363,13 @@
     "trailerUrl": "",
     "poster": "",
     "episodes": [],
-    "platformLogo": "assets/v1-logo.jpg"
+    "platformLogo": "assets/v1-logo.jpg",
+    "themeSong": {
+      "title": "אם את איתי",
+      "artist": "עילי צ׳פמן",
+      "youtubeId": "BRT9BZHKV8s",
+      "spotifyUrl": "https://open.spotify.com/album/4n3r6ZzvxDU3cCEYisNhmN"
+    }
   },
   "projects": [
     {

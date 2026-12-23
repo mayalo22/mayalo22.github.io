@@ -331,3 +331,21 @@ html.a11y-contrast .community-card, html.a11y-contrast .phone-screen { backgroun
 .signup-note { font-size: .82rem; color: var(--muted); margin: .2rem 0 0; }
 @media (max-width: 720px) { .signup { margin-inline: auto; } }
 @media (max-width: 420px) { .signup-row { flex-direction: column; border-radius: 22px; } .signup-row input { min-height: 46px; text-align: center; } }
+
+/* theme song */
+.song { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(1.2rem, 3vw, 2.5rem); align-items: center; padding: clamp(1rem, 2.5vw, 1.6rem); border-radius: 26px; background: rgba(255, 255, 255, .8); border: 1px solid var(--line); text-align: start; }
+.song[hidden] { display: none; }
+.song-video { aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #140a26; }
+.song-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+.song-play { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 18px; background: none; cursor: pointer; }
+.song-play:focus-visible { outline-offset: -5px; }
+.song-play img { width: 100%; height: 100%; object-fit: cover; }
+.song-play-icon { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 1.5rem; box-shadow: 0 12px 30px rgba(60, 20, 90, .4); transition: transform .2s; }
+.song-play:hover .song-play-icon { transform: scale(1.08); }
+.song h3 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); font-weight: 900; margin-bottom: .1em; }
+.song-artist { color: var(--muted); font-size: 1.1rem; }
+.song-links { display: flex; flex-wrap: wrap; gap: .6rem; }
+@media (max-width: 720px) {
+  .song { grid-template-columns: 1fr; text-align: center; }
+  .song-links { justify-content: center; }
+}

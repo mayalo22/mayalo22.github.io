@@ -77,6 +77,35 @@ function connectSeriesSignup(series, email) {
   });
 }
 
+// שיר הנושא: הנגן של יוטיוב נטען רק אחרי לחיצה
+function renderThemeSong(song) {
+  if (!song?.youtubeId && !song?.spotifyUrl) return;
+  const box = $("#theme-song"), yt = song.youtubeId;
+  box.innerHTML = `
+    ${yt ? `<div class="song-video"><button type="button" class="song-play" aria-label="ניגון השיר ${esc(song.title)} של ${esc(song.artist)}">
+      <img src="https://i.ytimg.com/vi/${esc(yt)}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720"><span class="song-play-icon" aria-hidden="true">▶</span></button></div>` : ""}
+    <div class="song-info">
+      <p class="eyebrow">שיר הנושא של הסדרה</p>
+      <h3 id="song-title">${esc(song.title)}</h3>
+      <p class="song-artist">${esc(song.artist)}</p>
+      <div class="song-links">
+        ${song.spotifyUrl ? `<a class="btn btn-gold" href="${esc(song.spotifyUrl)}" target="_blank" rel="noopener">להאזנה בספוטיפיי${NEW_TAB}</a>` : ""}
+        ${yt ? `<a class="btn btn-glass" href="https://www.youtube.com/watch?v=${esc(yt)}" target="_blank" rel="noopener">לצפייה ביוטיוב${NEW_TAB}</a>` : ""}
+      </div>
+    </div>`;
+  $(".song-play", box)?.addEventListener("click", () => {
+    const frame = document.createElement("iframe");
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&rel=0`;
+    frame.title = `${song.title} – ${song.artist}`;
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    $(".song-video", box).replaceChildren(frame);
+    frame.focus();
+  });
+  box.hidden = false;
+}
+
 function renderSeries(series, links, notifyEmail) {
   if (!series) { $("#series").hidden = true; return; }
   const live = series.status === "live" || (series.episodes || []).some(e => e.url);
@@ -92,6 +121,7 @@ function renderSeries(series, links, notifyEmail) {
   if (live && series.url) actions.push(`<a class="btn btn-gold" href="${esc(series.url)}" target="_blank" rel="noopener">לצפייה בכל הפרקים ב־${esc(series.platform)}${NEW_TAB} ↗</a>`);
   if (series.trailerUrl) actions.push(`<a class="btn btn-glass" href="${esc(series.trailerUrl)}" target="_blank" rel="noopener">לצפייה בטריילר${NEW_TAB} ↗</a>`);
   $("#series-actions").innerHTML = actions.join("");
+  renderThemeSong(series.themeSong);
   if (!live && notifyEmail) connectSeriesSignup(series, notifyEmail);
 
   const eps = (series.episodes || []).filter(e => e.url);
