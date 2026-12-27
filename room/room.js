@@ -13,6 +13,7 @@ const PLACES = {
   coffee: [968, 562, 84, 84, 966, 522], chocolate: [929, 592, 84, 44, 926, 578], keys: [1013, 597, 74, 40, 1012, 584], necklace: [1161, 420, 96, 120, 1161, 380],
   apron: [1402, 345, 130, 400, 1404, 262], painting: [1560, 492, 214, 334, 1580, 352], ravioli: [529, 786, 176, 90, 529, 756],
   tracks: [235, 478, 330, 130, 120, 462], macarons: [1208, 306, 150, 96, 1208, 282], scissors: [1084, 597, 72, 40, 1086, 584], cardigan: [172, 690, 250, 310, 188, 600],
+  starfish: [552, 592, 70, 40, 552, 578],
   tree: [262, 165, 126, 260, 256, 90], nightsky: [369, 150, 84, 150, 369, 120],
   ceiling: [891, 40, 640, 90, 891, 34], porsche: [328, 412, 180, 90, 330, 380], tubes: [1252, 430, 96, 96, 1252, 394], coat: [1508, 312, 130, 320, 1512, 210]
 };
@@ -303,6 +304,7 @@ export async function startRoom({ data, seriesWhen }) {
   const [photo, ...covers] = await Promise.all([loadImage("room/room.webp"), ...books.map(b => loadImage(b.cover))]);
   const logo = series.platformLogo ? await loadImage(series.platformLogo).catch(() => null) : null;
   const brand = series.logo ? await loadImage(series.logo).catch(() => null) : null;
+  const starfish = await loadImage("room/starfish.webp").catch(() => null);
   const guardian = data.room?.painting ? await loadImage(data.room.painting).catch(() => null) : null;
   await Promise.all(["400", "500", "700", "800", "900"].map(w => document.fonts.load(`${w} 40px Heebo`, "אב"))).catch(() => {});
 
@@ -347,6 +349,10 @@ export async function startRoom({ data, seriesWhen }) {
     books.slice(0, SHELF.length).forEach((b, i) => { const [x, y, X, Y] = SHELF[i]; g.drawImage(covers[i], x * S, y * S, (X - x) * S, (Y - y) * S); });
     g.drawImage(makeCanvas(IW * S, IH * S, q => drawQuad(q, guardian || makeCanvas(620, 1150, drawGuardian), CANVAS, S)), 0, 0);
     g.globalCompositeOperation = "source-over";
+    // כוכב הים על השולחן: צל רך מתחתיו, ואז הוא עצמו
+    if (starfish) { const [cx, cy] = PLACES.starfish, w = 64 * S, h = w * starfish.height / starfish.width, x = cx * S - w / 2, y = cy * S - h / 2;
+      for (const [dx, dy, blur, a] of [[-5, 5, 7, .42], [-1, 2, 2, .5]]) { g.save(); g.shadowColor = `rgba(38,14,8,${a})`; g.shadowBlur = blur * S; g.shadowOffsetX = dx * S + 9000; g.shadowOffsetY = dy * S; g.drawImage(starfish, x - 9000, y, w, h); g.restore(); }
+      g.drawImage(starfish, x, y, w, h); }
     // קו השדרה של הכריכה
     SHELF.slice(0, books.length).forEach(([x, y, , Y]) => { const r = g.createLinearGradient(x * S, 0, (x + 7) * S, 0); r.addColorStop(0, "rgba(255,255,255,.28)"); r.addColorStop(.5, "rgba(0,0,0,.28)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(x * S, y * S, 7 * S, (Y - y) * S); });
     const [x, y, X, Y] = MONITOR; g.drawImage(makeCanvas(1064, 620, (c, w, h) => drawMonitor(c, w, h, direct, covers)), x * S, y * S, (X - x) * S, (Y - y) * S);
@@ -451,7 +457,7 @@ export async function startRoom({ data, seriesWhen }) {
     series: () => ({ title: `${series.title} ב־${series.platform}`, cls: "series", nodes: [$(".series-inner")] }),
     shop: () => ({ title: "החנות של מעיין", cls: "shop", nodes: [$(".shop-copy"), $("#direct-shop-books")] }),
     secret: it => { const b = books.find(x => x.id === it.text.bookId), n = document.createElement("div"); n.className = "room-secret";
-      n.innerHTML = `<blockquote>״${esc(it.text.quote)}״</blockquote><p>מתוך <strong>${esc(b?.title)}</strong></p>${b ? `<button type="button" class="btn btn-gold" data-to-book="${esc(b.id)}">לספר הזה</button>` : ""}${it.key === "painting" && guardian ? `<img class="room-painting" src="${esc(data.room.painting)}" alt="הציור השומר: עיניים כחולות עם אישונים בצורת כוכבים, מוקפות עלים, פרחים ואותיות בעברית">` : ""}`;
+      n.innerHTML = `<blockquote>${it.text.teaser ? esc(it.text.quote) : `״${esc(it.text.quote)}״`}</blockquote>${b ? `<p>מתוך <strong>${esc(b.title)}</strong></p>` : ""}${b ? `<button type="button" class="btn btn-gold" data-to-book="${esc(b.id)}">לספר הזה</button>` : ""}${it.key === "painting" && guardian ? `<img class="room-painting" src="${esc(data.room.painting)}" alt="הציור השומר: עיניים כחולות עם אישונים בצורת כוכבים, מוקפות עלים, פרחים ואותיות בעברית">` : ""}`;
       return { title: it.label, cls: "", nodes: [n] }; },
     song: () => ({ title: "שיר הנושא", cls: "series", nodes: [$("#theme-song")] })
   };
