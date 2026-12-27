@@ -13,6 +13,7 @@ const PLACES = {
   coffee: [968, 562, 84, 84, 966, 522], chocolate: [929, 592, 84, 44, 926, 578], keys: [1013, 597, 74, 40, 1012, 584], necklace: [1161, 420, 96, 120, 1161, 380],
   apron: [1402, 345, 130, 400, 1404, 262], painting: [1560, 492, 214, 334, 1580, 352], ravioli: [529, 786, 176, 90, 529, 756],
   tracks: [235, 478, 330, 130, 120, 462], macarons: [1208, 306, 150, 96, 1208, 282], scissors: [1084, 597, 72, 40, 1086, 584], cardigan: [172, 690, 250, 310, 188, 600],
+  tree: [262, 165, 126, 260, 256, 90], nightsky: [369, 150, 84, 150, 369, 120],
   ceiling: [891, 40, 640, 90, 891, 34], porsche: [328, 412, 180, 90, 330, 380], tubes: [1252, 430, 96, 96, 1252, 394], coat: [1508, 312, 130, 320, 1512, 210]
 };
 const SHELF = [[585.5, 670], [707.5, 794.5], [830, 918.5], [955, 1043.5]].map(([a, b]) => [a, 204.5, b, 337.5]).reverse(); // הספר הראשון שיצא מימין
@@ -371,7 +372,7 @@ export async function startRoom({ data, seriesWhen }) {
   books.slice(0, SHELF.length).forEach((b, i) => { const [x, y, X, Y] = SHELF[i]; items.push({ key: `book-${b.id}`, kind: "book", book: b, i, label: b.title, box: [(x + X) / 2, (y + Y) / 2, X - x, Y - y], at: [(x + X) / 2, Y] }); });
   items.push({ key: "series", kind: "series", label: series.title, box: [642, 542, 108, 104], at: [634, 490] }, { key: "shop", kind: "shop", label: "הזמנת ספרים", box: [810, 465, 240, 170], at: [810, 380] });
   if (series.themeSong) items.push({ key: "song", kind: "song", label: "שיר הנושא", box: [1019, 526, 64, 94], at: [1022, 478] });
-  for (const s of data.room?.secrets || []) { const w = DRAWERS[s.id], p = w ? [w[0] + w[2] / 2, w[1] + w[3] / 2, w[2], w[3], w[0] + w[2] / 2, w[1] + 8] : PLACES[s.id]; if (p) items.push({ key: s.id, kind: "secret", label: s.label, text: s, dark: s.id === "ceiling", drawer: w, box: p.slice(0, 4), at: p.slice(4) }); }
+  for (const s of data.room?.secrets || []) { const w = DRAWERS[s.id], p = w ? [w[0] + w[2] / 2, w[1] + w[3] / 2, w[2], w[3], w[0] + w[2] / 2, w[1] + 8] : PLACES[s.id]; if (p) items.push({ key: s.id, kind: "secret", label: s.label, text: s, dark: s.id === "ceiling", night: s.id === "nightsky", drawer: w, box: p.slice(0, 4), at: p.slice(4) }); }
   for (const it of items) { it.d = depthAt(it.box[0], it.box[1]); it.ad = depthAt(...it.at); }
 
   /* ---------- camera ---------- */
@@ -511,7 +512,7 @@ export async function startRoom({ data, seriesWhen }) {
   function open(it) {
     const first = !focus; focus = it; hover = null;
     root.classList.add("is-focused"); root.classList.toggle("has-book", it.kind === "book"); spotsEl.inert = true; $(".room-bar", root).inert = true; $(".room-hint", root).classList.add("gone");
-    if (it.dark && !darkFrom) { darkFrom = mood; setMood("night"); } else if (!it.dark) lights();
+    const dim = it.dark || it.night; if (dim && !darkFrom) { darkFrom = mood; setMood("night"); } else if (!dim) lights();
     fill(it); if (first) panel.show();
     if (it.kind === "book") showBook(it); else bookEl.hidden = true;
     if (it.drawer) showDrawer(it); else hideDrawer(); lookUp(!!it.dark);
