@@ -3,17 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="מעיין גלעד — סופרת רומנטיקה ישראלית. כל הספרים, המחירים בכל החנויות, רכישה ישירה, והסדרה „הסא״לית” בקרוב ב־V1.">
+  <meta name="description" content="מעיין גלעד — סופרת רומנטיקה ישראלית. כל הספרים, המחירים בכל החנויות, רכישה ישירה, והסדרה „הסא״לית” מ־31.12 ב־V1.">
   <meta name="theme-color" content="#fcf6fb">
   <meta property="og:title" content="מעיין גלעד | ספרים, סדרות וסיפורים">
-  <meta property="og:description" content="כל הספרים של מעיין גלעד במקום אחד, והסדרה „הסא״לית” בקרוב ב־V1.">
+  <meta property="og:description" content="כל הספרים של מעיין גלעד במקום אחד, והסדרה „הסא״לית” מ־31.12 ב־V1.">
   <meta property="og:image" content="https://mayalo22.github.io/assets/stars-in-darkness.jpg">
   <meta property="og:locale" content="he_IL">
   <title>מעיין גלעד | ספרים, סדרות וסיפורים</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script>
+    // דף הבית הוא החדר. האתר הרגיל נפתח בכתובת עם ?site, או בקישור ישיר לחלק ממנו (למשל #direct-shop)
+    if (!new URLSearchParams(location.search).has("site") && location.hash.length < 2) {
+      document.documentElement.classList.add("room-on");
+      document.write('<link rel="stylesheet" href="room/room.css?v=3">');
+      // חיבור איטי או תקלה: אחרי 20 שניות עוברים לאתר הרגיל במקום להיתקע
+      setTimeout(function () { var c = document.documentElement.classList; if (c.contains("room-on") && !c.contains("room-ready")) location.replace("?site"); }, 20000);
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
@@ -47,15 +56,15 @@
       <div class="hero-copy">
         <p class="pill"><span class="dot" aria-hidden="true"></span>רומנטיקה ישראלית · הוצאת סול</p>
         <h1 id="hero-title">בין החושך לאור.<br>בין דף למסך.<br><em>הלב תמיד יודע.</em></h1>
-        <p class="lead">אני מעיין גלעד, סופרת. כאן מחכים לכן כל הספרים שלי עם המחירים בכל החנויות, רכישה ישירה ממני, והסדרה הראשונה שלי שעולה בקרוב ב־V1.</p>
+        <p class="lead">אני מעיין גלעד, סופרת. כאן מחכים לכן כל הספרים שלי עם המחירים בכל החנויות, רכישה ישירה ממני, והסדרה הראשונה שלי, <span data-series-when>מ־31.12</span> ב־V1.</p>
         <div class="hero-actions">
           <a class="btn btn-gold" href="#books">לגלות את הספרים</a>
-          <a class="btn btn-glass" href="#series" id="hero-series-link">הסא״לית · בקרוב ב־V1</a>
+          <a class="btn btn-glass" href="#series" id="hero-series-link">הסא״לית · מ־31.12 ב־V1</a>
         </div>
         <ul class="chips" aria-label="בקצרה">
           <li><span aria-hidden="true">📚</span> 4 ספרים בחנויות</li>
           <li><span aria-hidden="true">✍️</span> עותקים חתומים ממני</li>
-          <li><span aria-hidden="true">🎬</span> סדרה בקרוב ב־V1</li>
+          <li><span aria-hidden="true">🎬</span> סדרה <span data-series-when>מ־31.12</span> ב־V1</li>
         </ul>
       </div>
       <div class="cover-carousel" role="region" aria-roledescription="קרוסלה" aria-label="כל הכריכות שלי">
@@ -74,19 +83,9 @@
       <div class="series-inner">
         <div class="series-copy">
           <img class="v1-logo" id="v1-logo" src="assets/v1-logo.jpg" alt="V1" width="56" height="56">
-          <p class="eyebrow" id="series-eyebrow">סדרה חדשה · בקרוב ב־V1</p>
+          <p class="eyebrow" id="series-eyebrow">סדרה חדשה · מ־31.12 ב־V1</p>
           <h2 id="series-title">הסא״לית</h2>
-          <p class="series-desc" id="series-desc">סדרת דרמה חדשה בפרקים קצרים, שתעלה בקרוב באפליקציית V1.</p>
-          <form class="signup" id="series-signup" hidden novalidate>
-            <label for="signup-email" class="signup-label">רוצות לדעת ברגע שהסדרה עולה? השאירו מייל:</label>
-            <div class="signup-row">
-              <input id="signup-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="your@email.com" required dir="ltr">
-              <button class="btn btn-gold" type="submit">עדכנו אותי</button>
-            </div>
-            <label class="order-honey" aria-hidden="true">אין למלא שדה זה<input name="website" tabindex="-1" autocomplete="off"></label>
-            <p class="signup-status" id="signup-status" role="status"></p>
-            <p class="signup-note">רק מייל אחד כשהסדרה עולה, בלי ספאם.</p>
-          </form>
+          <p class="series-desc" id="series-desc">סדרת דרמה חדשה בפרקים קצרים, מ־31.12 באפליקציית V1.</p>
           <div class="series-actions" id="series-actions"></div>
         </div>
         <div class="phone">
@@ -206,6 +205,6 @@
     <a href="#top">חזרה למעלה ↑</a>
   </footer>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>

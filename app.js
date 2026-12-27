@@ -43,38 +43,15 @@ function connectNav() {
 }
 
 /* ---------- series (הסא״לית) ---------- */
-// הרשמה במייל לעדכון כשהסדרה עולה: כל הרשמה נשלחת למייל של מעיין (אותו שירות טפסים של ההזמנות)
-function connectSeriesSignup(series, email) {
-  const form = $("#series-signup");
-  form.hidden = false;
-  const status = $("#signup-status"), input = form.elements.email, btn = $("button", form);
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (form.elements.website.value) return;
-    if (!input.value.trim() || !input.checkValidity()) {
-      status.textContent = "נא להזין כתובת מייל תקינה.";
-      input.setAttribute("aria-invalid", "true"); input.focus(); return;
-    }
-    input.removeAttribute("aria-invalid");
-    btn.disabled = true; status.textContent = "רושמת…";
-    try {
-      const r = await fetch(`https://formsubmit.co/ajax/${email}`, {
-        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          _subject: `הרשמה חדשה לעדכונים על ${series.title}`, _template: "table", _captcha: "false",
-          "מייל": input.value.trim(), "נרשם/ה לעדכון על": `${series.title} ב־${series.platform}`
-        })
-      });
-      const res = await r.json().catch(() => ({}));
-      if (!r.ok || res.success === false || res.success === "false") throw new Error();
-      form.reset();
-      status.textContent = `נרשמת! נשלח לך מייל ברגע ש${series.title} עולה ב־${series.platform}.`;
-      form.classList.add("done");
-    } catch {
-      status.textContent = "ההרשמה לא נקלטה כרגע. אפשר לנסות שוב בעוד רגע.";
-    }
-    btn.disabled = false;
-  });
+// מתי הסדרה עולה: לפני התאריך "עולה ב־31.12", אחריו "מ־31.12", וכשיש פרקים "עכשיו"
+function seriesWhen(series) {
+  const live = series.status === "live" || (series.episodes || []).some(e => e.url);
+  if (live) return { live, when: "עכשיו", short: "עכשיו", days: 0 };
+  if (!series.launchDate) return { live, when: "בקרוב", short: "בקרוב", days: 0 };
+  const [y, m, day] = series.launchDate.split("-").map(Number);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
+  const days = Math.round((Date.UTC(y, m - 1, day) - Date.parse(today)) / 864e5), short = `${day}.${m}`;
+  return { live, when: days > 0 ? `עולה ב־${short}` : `מ־${short}`, short, days: Math.max(0, days) };
 }
 
 // שיר הנושא: הנגן של יוטיוב נטען רק אחרי לחיצה
@@ -106,23 +83,33 @@ function renderThemeSong(song) {
   box.hidden = false;
 }
 
-function renderSeries(series, links, notifyEmail) {
+function firstEpisode(series) {
+  const eps = (series.episodes || []).filter(e => e.url);
+  return (eps.find(e => Number(e.number) === 1) || eps[0])?.url || "";
+}
+
+function renderSeries(series) {
   if (!series) { $("#series").hidden = true; return; }
-  const live = series.status === "live" || (series.episodes || []).some(e => e.url);
+  const { when, short, live } = seriesWhen(series);
+  $$("[data-series-when]").forEach(el => el.textContent = when);
   if (series.platformLogo) $$(".v1-logo, .phone-v1").forEach(img => img.src = series.platformLogo);
-  $("#series-title").textContent = series.title;
+  // הלוגו של הסדרה: ברגע שיש קישור לפרק הראשון, לחיצה עליו פותחת אותו ב־V1
+  const first = firstEpisode(series), logo = series.logo ? `<img class="series-logo" src="${esc(series.logo)}" alt="${esc(series.title)}" width="900" height="221">` : esc(series.title);
+  $("#series-title").innerHTML = first ? `<a class="series-logo-link" href="${esc(first)}" target="_blank" rel="noopener">${logo}<span class="sr-only"> – לצפייה בפרק הראשון ב־${esc(series.platform)}</span>${NEW_TAB}</a>` : logo;
+  $("#series-title").classList.toggle("has-logo", !!series.logo);
+  $(".phone-title").innerHTML = logo;
   $("#series-desc").textContent = series.description;
-  $("#series-eyebrow").textContent = live ? `סדרה חדשה · עכשיו ב־${series.platform}` : `סדרה חדשה · בקרוב ב־${series.platform}`;
-  $("#series-badge-sub").textContent = live ? "עכשיו" : "בקרוב";
-  $("#hero-series-link").textContent = `${series.title} · ${live ? "עכשיו" : "בקרוב"} ב־${series.platform}`;
+  $("#series-eyebrow").textContent = `סדרה חדשה · ${when} ב־${series.platform}`;
+  $("#series-badge-sub").textContent = when;
+  $("#hero-series-link").textContent = `${series.title} · ${when} ב־${series.platform}`;
   $("#series").classList.toggle("is-live", live);
 
   const actions = [];
+  if (first) actions.push(`<a class="btn btn-gold" href="${esc(first)}" target="_blank" rel="noopener">לצפייה בפרק הראשון${NEW_TAB} ▶</a>`);
   if (live && series.url) actions.push(`<a class="btn btn-gold" href="${esc(series.url)}" target="_blank" rel="noopener">לצפייה בכל הפרקים ב־${esc(series.platform)}${NEW_TAB} ↗</a>`);
   if (series.trailerUrl) actions.push(`<a class="btn btn-glass" href="${esc(series.trailerUrl)}" target="_blank" rel="noopener">לצפייה בטריילר${NEW_TAB} ↗</a>`);
   $("#series-actions").innerHTML = actions.join("");
   renderThemeSong(series.themeSong);
-  if (!live && notifyEmail) connectSeriesSignup(series, notifyEmail);
 
   const eps = (series.episodes || []).filter(e => e.url);
   const list = $("#episodes");
@@ -138,7 +125,7 @@ function renderSeries(series, links, notifyEmail) {
     list.setAttribute("aria-label", "הפרקים יופיעו כאן כשהסדרה תעלה");
     list.innerHTML = [1, 2, 3, 4].map(n => `
       <li><span class="episode locked"><span class="ep-num" aria-hidden="true">${n}</span>
-        <span class="ep-text"><small>פרק ${n}</small><strong>בקרוב</strong></span><span class="ep-play" aria-hidden="true">🔒</span></span></li>`).join("");
+        <span class="ep-text"><small>פרק ${n}</small><strong>${short}</strong></span><span class="ep-play" aria-hidden="true">🔒</span></span></li>`).join("");
   }
 }
 
@@ -386,7 +373,7 @@ async function init() {
     if (!r.ok) throw new Error();
     const data = await r.json();
     const links = data.links || {};
-    renderSeries(data.series, links, data.directSales?.orderEmail);
+    renderSeries(data.series);
     renderCarousel(data.books);
     $("#books-list").innerHTML = data.books.map((b, i) => renderBook(b, i, data.directSales)).join("");
     $("#books-list").setAttribute("aria-busy", "false");
@@ -397,10 +384,27 @@ async function init() {
     renderProjects(data.projects);
     renderSocial(links);
     $("#price-status").textContent = "המחיר הקובע הוא המחיר באתר החנות בזמן הרכישה.";
+    return data;
   } catch {
     $("#books-list").innerHTML = "<p>לא הצלחנו לטעון את התוכן כרגע. אפשר לרענן את הדף.</p>";
   }
-  connectReveal();
+  finally { connectReveal(); }
 }
 
-init();
+const inRoom = document.documentElement.classList;
+init().then(async data => {
+  if (!inRoom.contains("room-on")) {
+    // נכנסו ישר לאתר הרגיל: כפתור שמוביל לחדר
+    const a = document.createElement("a"); a.className = "room-return"; a.href = "./"; a.textContent = "לחדר של מעיין"; document.body.append(a);
+    // קישור ישיר: גוללים שוב אחרי שהספרים נטענו והעמוד קיבל את הגובה שלו
+    const el = document.getElementById(location.hash.slice(1)), go = () => el.scrollIntoView({ behavior: "instant" });
+    if (el) { go(); document.fonts.ready.then(go); if (document.readyState !== "complete") addEventListener("load", go, { once: true }); }
+    return;
+  }
+  if (!data) throw new Error("no data");
+  const { startRoom } = await import("./room/room.js?v=3");
+  await startRoom({ data, seriesWhen });
+}).catch(err => {
+  // אין תלת־ממד במכשיר הזה? פשוט מציגים את האתר הרגיל
+  console.warn(err); document.getElementById("room")?.remove(); inRoom.remove("room-on");
+});

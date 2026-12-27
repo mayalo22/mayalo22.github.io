@@ -357,19 +357,21 @@
     "title": "הסא״לית",
     "platform": "V1",
     "status": "coming-soon",
-    "tagline": "הסדרה החדשה שלי — בקרוב ב־V1",
-    "description": "סדרת דרמה חדשה בפרקים קצרים, שתעלה בקרוב באפליקציית V1.",
+    "tagline": "הסדרה החדשה שלי, מ־31.12 ב־V1",
+    "description": "סדרת דרמה חדשה בפרקים קצרים, מ־31.12 באפליקציית V1.",
     "url": "",
     "trailerUrl": "",
     "poster": "",
     "episodes": [],
     "platformLogo": "assets/v1-logo.jpg",
+    "logo": "assets/saalit-logo.webp",
     "themeSong": {
       "title": "אם את איתי",
       "artist": "עילי צ׳פמן",
       "youtubeId": "BRT9BZHKV8s",
       "spotifyUrl": "https://open.spotify.com/album/4n3r6ZzvxDU3cCEYisNhmN"
-    }
+    },
+    "launchDate": "2026-12-31"
   },
   "projects": [
     {
@@ -387,5 +389,124 @@
     "facebook": "https://www.facebook.com/mayalo/",
     "tiktok": "https://tiktok.com/@maayan_gilad_writing",
     "linktree": "https://linktr.ee/maayan_gilad"
+  },
+  "room": {
+    "painting": "room/hashomer.webp",
+    "secrets": [
+      {
+        "id": "coffee",
+        "bookId": "never",
+        "label": "כוס הקפה",
+        "quote": "מעטים האנשים שמצליחים להכין לי קפה שאני באמת נהנית לשתות."
+      },
+      {
+        "id": "chocolate",
+        "bookId": "never",
+        "label": "אצבע השוקולד",
+        "quote": "אני לא מסוגלת לשתות קפה בלי חתיכת שוקולד."
+      },
+      {
+        "id": "keys",
+        "bookId": "never",
+        "label": "מפתחות הרכב",
+        "quote": "אני חוטף את מפתחות הרכב ופותח את האוטו מרחוק, שלא תחשוב אפילו לקחת נהג אחר."
+      },
+      {
+        "id": "necklace",
+        "bookId": "never",
+        "label": "השרשרת",
+        "quote": "עדינה, עם תליון כוכב בגוני תכלת ולבן שמשתנים באור. פשוטה כל־כך, אבל מדויקת כל־כך."
+      },
+      {
+        "id": "apron",
+        "bookId": "stars",
+        "label": "סינר השף",
+        "quote": "מלהיות אבא במשרה מלאה אני פתאום חוזר להרגיש רגע כמו בן־אדם."
+      },
+      {
+        "id": "painting",
+        "bookId": "stars",
+        "label": "״השומר״",
+        "quote": "האישונים בציור נראים כמו כוכבים הדולקים בחושך, ואותיות בעברית נחבאות בין העצים."
+      },
+      {
+        "id": "ravioli",
+        "bookId": "stars",
+        "label": "הרביולי השיכור",
+        "quote": "הרביולי מתמוסס בפי, חם ומעט מתובל, כמו נשיקה."
+      },
+      {
+        "id": "tracks",
+        "bookId": "transparent",
+        "label": "המסילה הנטושה",
+        "quote": "מסביב למסילה גדל דשא רטוב שהפיץ ריח חזק של חופש."
+      },
+      {
+        "id": "macarons",
+        "bookId": "transparent",
+        "label": "חבילת המקרונים",
+        "quote": "הבאתי לך את המקרונים שאת אוהבת."
+      },
+      {
+        "id": "scissors",
+        "bookId": "transparent",
+        "label": "המספריים",
+        "quote": "במקום להתרכז בזיכרונות, התרכזתי בצלילים."
+      },
+      {
+        "id": "cardigan",
+        "bookId": "transparent",
+        "label": "הקרדיגן הכחול",
+        "quote": "כשאני מתעלמת מרעש הטיפות על החלון, הידקתי סביבי את הקרדיגן הכחול שלי."
+      },
+      {
+        "id": "ceiling",
+        "bookId": "shining",
+        "label": "הכוכבים שעל התקרה",
+        "quote": "כשקשה לי להירדם, במקום לספור כבשים אני סופרת כוכבים."
+      },
+      {
+        "id": "porsche",
+        "bookId": "shining",
+        "label": "הפורשה האדומה",
+        "quote": "בשורה התחתונה – הגשמת חלום. אני חושב שאני מאוהב בה."
+      },
+      {
+        "id": "tubes",
+        "bookId": "shining",
+        "label": "המבחנות",
+        "quote": "קדימה מתוקים, אתם מוכנים. לכו תתפצלו למיליוני תאים יחד עם הביצית האהובה שלכם. האחת שלכם."
+      },
+      {
+        "id": "coat",
+        "bookId": "shining",
+        "label": "חלוק המעבדה",
+        "quote": "פתאום אני רואה אותה, לובשת חלוק לבן, שערה האדמוני בולט, כמו קלמנטינה עטופה בנייר מגבת."
+      },
+      {
+        "id": "notebook",
+        "bookId": "never",
+        "label": "המחברת",
+        "quote": "השם של גיא מופיע שם, מוקף בלבבות ובקשקושים. בהיסח דעת שרבטתי אותו."
+      },
+      {
+        "id": "ticket",
+        "bookId": "stars",
+        "label": "כרטיס הטיסה",
+        "quote": "אני לוקחת את הדרכון ואת הכרטיס ורצה עם המזוודה ישר לשער העלייה למטוס. מור, אני בדרך."
+      },
+      {
+        "id": "heart",
+        "bookId": "transparent",
+        "label": "שרשרת הלב",
+        "quote": "הוא פתח את הקופסא ובתוכה התגלתה שרשרת כסף עם תליון לב משובץ זרקונים."
+      },
+      {
+        "id": "note",
+        "bookId": "shining",
+        "label": "הפתק",
+        "quote": "אני מעבירה את קצות אצבעותיי על הכוכב, מלטפת את פינותיו ומחייכת חיוך קטן לעצמי."
+      }
+    ]
   }
 }

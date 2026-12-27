@@ -562,9 +562,12 @@ export async function startRoom({ data, seriesWhen }) {
   const back = document.createElement("button"); back.type = "button"; back.className = "room-return"; back.textContent = "חזרה לחדר"; back.hidden = true; document.body.append(back);
   const toggle = on => {
     close(); document.documentElement.classList.toggle("room-on", on); root.hidden = !on; back.hidden = on;
+    history.replaceState(null, "", on ? location.pathname : "?site");
     if (on) { resize(); wake(); $("#room-exit", root).focus(); } else { scrollTo(0, 0); $(".brand").focus({ preventScroll: true }); }
   };
   $("#room-exit", root).addEventListener("click", () => toggle(false)); back.addEventListener("click", () => toggle(true));
+  // קישור ישיר לחלק באתר (כמו #direct-shop) שנפתח מתוך החדר
+  addEventListener("hashchange", () => { const el = document.getElementById(location.hash.slice(1)); if (el && !root.hidden) { toggle(false); el.scrollIntoView({ behavior: "instant" }); } });
   $(".is-right", root).addEventListener("click", () => look(1)); $(".is-left", root).addEventListener("click", () => look(-1));
   $("#room-mood", root).addEventListener("click", () => setMood(mood === "night" ? "day" : "night"));
   function size() { const r = Math.min(devicePixelRatio, 2) * ratio; canvas.width = Math.round(W * r); canvas.height = Math.round(H * r); gl.viewport(0, 0, canvas.width, canvas.height); }
