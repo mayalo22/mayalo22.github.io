@@ -395,7 +395,7 @@ const inRoom = document.documentElement.classList;
 init().then(async data => {
   if (!inRoom.contains("room-on")) return;
   if (!data) throw new Error("no data");
-  const { startRoom } = await import("./room/room.js");
+  const { startRoom } = await import("./room/room.js?v=2");
   await startRoom({ data, seriesWhen });
 }).catch(err => {
   // אין תלת־ממד במכשיר הזה? פשוט מציגים את האתר הרגיל

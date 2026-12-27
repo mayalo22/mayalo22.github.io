@@ -116,6 +116,7 @@ function drawSky(g, w, h, rgb) {
   const R = rnd(77); for (let i = 0; i < 9000; i++) { g.fillStyle = R() > .5 ? "rgba(255,240,255,.018)" : "rgba(0,0,0,.05)"; g.fillRect(R() * w, R() * h, 1 + R() * 3, 1 + R() * 2); }
   const put = []; for (let i = 0; i < 900 && put.length < 74; i++) { const y = Math.pow(R(), .8) * h * .97, near = 1 - y / h, s = (.5 + near * 1.1) * (R() > .86 ? 25 : R() > .45 ? 15 : 9), x = R() * w; if (put.every(p => Math.hypot(p[0] - x, (p[1] - y) * 1.2) > (p[2] + s) * 2.1)) put.push([x, y, s, near]); }
   put.forEach(([x, y, s, near]) => sticker(g, x, y, s, R() * 6.3, true, .5 + near * .42));
+  return put;
 }
 const paper = (g, w, h, tone = "#fffdf6") => { g.fillStyle = tone; g.fillRect(0, 0, w, h); const R = rnd(5); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(120,95,70,${R() * .05})`; g.fillRect(R() * w, R() * h, 1 + R() * 4, 1); } const s = g.createLinearGradient(0, 0, w, h); s.addColorStop(0, "rgba(255,255,255,.35)"); s.addColorStop(1, "rgba(90,60,40,.16)"); g.fillStyle = s; g.fillRect(0, 0, w, h); };
 const ITEMS3D = {
@@ -251,6 +252,13 @@ float soft(vec2 q, vec2 m, vec2 r){ vec2 d = (q - m) / r; return exp(-dot(d, d) 
 float steam(vec2 q, vec2 b, vec2 s, float k){ vec2 r = vec2(q.x - b.x, b.y - q.y) / s; if (r.y < 0. || r.y > 1. || abs(r.x) > 1.) return 0.;
   r.x += (noise(vec2(r.y * 2.6 - t * .55, k)) - .5) * 1.1 * r.y; float w = .22 + r.y * .45;
   return smoothstep(w, 0., abs(r.x)) * smoothstep(.25, .75, fbm(vec2(r.x * 3. + k, r.y * 2.6 - t * .5))) * smoothstep(0., .15, r.y) * smoothstep(1., .35, r.y); }
+// שמי הלילה: שלוש שכבות של כוכבים, כל אחד מנצנץ בקצב שלו
+vec3 stars(vec2 q){ vec3 s = vec3(0.);
+  for (int k = 0; k < 3; k++) { float f = float(k), z = k == 0 ? 5.5 : k == 1 ? 10. : 26.; vec2 g = q / z + f * 17.3, i = floor(g); float h = hash(i + f), h2 = hash(i + 31.7 + f);
+    vec2 e = (fract(g) - .5 - (vec2(h, h2) - .5) * .6) * z; float r = k == 0 ? .7 : k == 1 ? 1.05 : 1.7, l = length(e);
+    float b = exp(-l * l / (r * r)) + (k == 2 ? .22 * exp(-l * .42) + .55 * (exp(-abs(e.x) * 2.6 - abs(e.y) * .42) + exp(-abs(e.y) * 2.6 - abs(e.x) * .42)) : .0);
+    float tw = .5 + .5 * sin(t * (1.1 + h2 * 2.8) + h * 60.); s += b * step(k == 2 ? .35 : .2, h) * mix(.25, 1.25, tw * tw) * mix(vec3(.72, .84, 1.), vec3(1., .93, .8), h2); }
+  return s; }
 void main(){
   vec2 p = vec2(v.x, -v.y) * res * .5 / z, q = back(p, 1.); float d = 1., step_ = 1. / 28.;
   for (int i = 0; i < 28; i++) { q = back(p, d); if (depth(q) >= d) break; d -= step_; }
@@ -262,21 +270,25 @@ void main(){
   w.x += sin(t * .5 + q.y * .012 + q.x * .02) * 1.6 * smoothstep(95., 40., q.x) * smoothstep(60., 300., q.y);
   float sm = soft(q, vec2(962, 512), vec2(16, 34)) + soft(q, vec2(515, 690), vec2(48, 74)); w += (vec2(noise(vec2(q.y * .05 + t * .9, 1.)), noise(vec2(q.x * .05, q.y * .03 + t * .7))) - .5) * vec2(9., 5.) * min(sm, 1.);
   // rain on the glass
-  float wet = 0.; if (m.g > .5) { for (int k = 0; k < 2; k++) { float s = k == 0 ? 17. : 9.; vec2 g = vec2(q.x / s, q.y / (s * 5.)); float col = hash(vec2(floor(g.x), float(k) + 2.)); g.y -= t * (.10 + col * .22) + col * 9.; vec2 f = fract(g) - .5; float on = step(.62, hash(floor(g) + 3.)); float drop = smoothstep(.16, .0, length(f * vec2(1., 3.2) - vec2(0., .6))) + .35 * smoothstep(.07, 0., abs(f.x)) * smoothstep(-.5, .2, f.y) * step(f.y, .2); wet += drop * on; } w += vec2(0., -wet * 7.); }
+  float wet = 0.; if (m.g > .5 && night < .99) { for (int k = 0; k < 2; k++) { float s = k == 0 ? 17. : 9.; vec2 g = vec2(q.x / s, q.y / (s * 5.)); float col = hash(vec2(floor(g.x), float(k) + 2.)); g.y -= t * (.10 + col * .22) + col * 9.; vec2 f = fract(g) - .5; float on = step(.62, hash(floor(g) + 3.)); float drop = smoothstep(.16, .0, length(f * vec2(1., 3.2) - vec2(0., .6))) + .35 * smoothstep(.07, 0., abs(f.x)) * smoothstep(-.5, .2, f.y) * step(f.y, .2); wet += drop * on; } wet *= 1. - night; w += vec2(0., -wet * 7.); }
   vec3 col = texture2D(photo, (q + w) / I).rgb;
-  float lamp = soft(q, vec2(985, 470), vec2(150, 170)), candle = soft(q, vec2(777, 132), vec2(80, 62)), fl = .5 + .5 * noise(vec2(t * 3.2, 4.)), glow = 0.;
+  float lamp = soft(q, vec2(985, 470), vec2(150, 170)), candle = soft(q, vec2(777, 132), vec2(80, 62)), fl = .5 + .5 * noise(vec2(t * 3.2, 4.)), glow = 0., tk = 1.;
   float green = q.y < 42. ? smoothstep(.06, .3, col.g - max(col.r, col.b)) : 0.;
-  for (int i = 0; i < ${STARS.length}; i++) { float r = i == 8 ? 26. : 13.; vec2 e = (q - star[i]) / vec2(r, r * .7); glow += exp(-dot(e, e)) * (.94 + .06 * sin(t * .4 + float(i) * 2.4)); }
+  for (int i = 0; i < ${STARS.length}; i++) { float r = i == 8 ? 26. : 13.; vec2 e = (q - star[i]) / vec2(r, r * .7); float f = float(i), g = exp(-dot(e, e)), a = .5 + .5 * sin(t * (.9 + fract(f * .37) * .9) + f * 2.4); a *= a; glow += g * (.7 + .75 * a); tk += g * (a * .8 - .3); }
   vec3 dayc = col * (1. + lamp * .05 * (fl - .5)) + vec3(1., .72, .4) * candle * .16 * fl + wet * .10;
   float lum = dot(col, vec3(.3, .59, .11));
   vec3 n = mix(vec3(lum), col, .8) * vec3(.37, .30, .47);
   n += col * vec3(1.05, .68, .36) * (lamp * (.98 + .04 * fl) + soft(q, vec2(985, 520), vec2(460, 330)) * .30 + candle * (.55 + .5 * fl) + soft(q, vec2(777, 160), vec2(230, 120)) * .16);
   n += col * vec3(.75, .62, 1.) * soft(q, vec2(810, 480), vec2(330, 230)) * .22;
-  if (m.g > .5) { n = mix(vec3(lum), col, .45) * vec3(.10, .13, .30) + vec3(.015, .02, .07) + wet * .07; }
-  n = mix(n, col * .95, m.b); n += vec3(.55, 1., .35) * green * .75 + vec3(.35, .8, .25) * glow * .42 * step(q.y, 60.);
+  if (m.g > .5) { n = mix(vec3(lum), col, .45) * vec3(.10, .13, .30) + vec3(.015, .02, .07);
+    float sky = smoothstep(.3, .52, col.b) * smoothstep(330., 270., q.y); n = mix(n, mix(vec3(.10, .13, .34), vec3(.03, .045, .17), smoothstep(290., 0., q.y)), sky * .75); n += stars(q) * sky; }
+  float tab = step(q.x, 697.), roll = fract(q.y / 260. - t * mix(.10, .14, tab) + tab * .4), flick = (noise(vec2(t * 11., 3. + tab * 9.)) - .5) * .09 + (noise(vec2(t * 2.3, 7. + tab * 5.)) - .5) * .07;
+  float scr = 1. + flick + .07 * exp(-pow((roll - .5) * 9., 2.)) + .007 * sin(q.y * 2.6 + t * 5.);
+  dayc *= mix(1., scr, m.b); n += col * vec3(.75, .62, 1.) * soft(q, vec2(740, 560), vec2(260, 120)) * flick * 1.6;
+  n = mix(n, col * .95 * scr, m.b); n += vec3(.55, 1., .35) * green * .75 * tk + vec3(.35, .8, .25) * glow * .42 * step(q.y, 60.);
   dayc = mix(dayc, vec3(.88, .91, .76) * (.72 + .25 * col.g), green * .85); col = mix(dayc, n, night);
   col *= 1. + hovA * (.26 + .5 * night) * soft(q, hov.xy, hov.zw * .72);
-  float st = steam(q, vec2(963, 548), vec2(26, 78), 1.) * .30 + steam(q, vec2(525, 768), vec2(66, 150), 5.) * .34; col += st * mix(vec3(1.), vec3(.75, .6, .62), night);
+  float st = (steam(q, vec2(963, 550), vec2(30, 104), 1.) * .42 + steam(q, vec2(957, 550), vec2(20, 80), 11.) * .22) * (.8 + .4 * noise(vec2(t * .5, 2.))) + (steam(q, vec2(512, 772), vec2(62, 178), 5.) * .40 + steam(q, vec2(545, 776), vec2(48, 140), 8.) * .28) * (.8 + .4 * noise(vec2(t * .4, 6.))); col += st * mix(vec3(1.), vec3(.75, .6, .62), night);
   // dust in the light, vignette
   vec2 dp = q / 46. + vec2(t * .05, -t * .035); vec2 di = floor(dp), df = fract(dp) - .5; float h = hash(di); df -= (vec2(h, hash(di + 9.)) - .5) * .7;
   col += vec3(1., .85, .65) * smoothstep(.035, .0, length(df)) * step(.80, h) * (.25 + .25 * sin(t * 1.2 + h * 40.)) * (soft(q, vec2(480, 380), vec2(420, 330)) + .5 * lamp);
@@ -365,10 +377,11 @@ export async function startRoom({ data, seriesWhen }) {
   /* ---------- camera ---------- */
   let W = 1, H = 1, focus = null, tween = null, hover = null, mood = moodNow(), night = mood === "night" ? 1 : 0, spin = 0, spinNow = 0;
   const view = { pan: 0, tilt: 0, mx: 0, my: 0 }, cur = { x: IW / 2, y: IH / 2, z: 1, piv: .3, k: 0, low: 0 }, par = { x: 0, y: 0 };
+  let breath = 1;
   const compact = () => W / H < 1.1, cover = () => Math.max(W / IW, H / IH) * 1.055;
   function fit(p) { const far = 1 / (1 - Math.max(0, p.k || 0) * (p.piv || 0)), hw = (W / 2 / p.z + 12) * far, hh = (H / 2 / p.z + 8) * far; p.x = clamp(p.x, Math.min(hw, IW / 2), Math.max(IW - hw, IW / 2)); p.y = clamp(p.y, Math.min(hh, IH / 2), Math.max(IH - hh, IH / 2) + (p.low || 0)); return p; }
   const homeX = () => compact() ? 812 : IW / 2;
-  function homePose() { return fit({ x: homeX() + view.pan, y: IH / 2 - 40 + view.tilt, z: cover(), piv: .3, k: 0, low: 0 }); }
+  function homePose() { return fit({ x: homeX() + view.pan, y: IH / 2 - 40 + view.tilt, z: cover() * breath, piv: .3, k: 0, low: 0 }); }
   const panelRight = it => W > 820 && it.box[0] < IW / 2;
   function space(it) { return W > 820 ? { w: Math.min(520, W * .46), h: 0 } : { w: 0, h: H * (it.kind === "secret" ? .44 : .6) }; }
   function focusPose(it) {
@@ -376,7 +389,7 @@ export async function startRoom({ data, seriesWhen }) {
     if (it.dark) return fit({ x: homeX(), y: 0, z: z0, piv: .3, k: 0, low: 0 });
     if (it.drawer) { const z = clamp(Math.min(fw / (w * 1.65), fh / (h * 3.5)), z0 * 1.3, 3.6); return fit({ x: x + (panelRight(it) ? 1 : -1) * s.w / 2 / z, y: y + h * 1.05 + s.h / 2 / z, z, piv: it.d, k: .12, low: s.h / z }); }
     const z = clamp(Math.min(fw / w, fh / h) * .56, z0 * 1.12, Math.max(z0 * 1.3, Math.min(3.1, z0 * 3.4)));
-    return fit({ x: x + (panelRight(it) ? 1 : -1) * s.w / 2 / z, y: y + s.h / 2 / z, z, piv: Math.max(it.d, .2), k: Math.log(z / z0) * .1, low: s.h / z });
+    return fit({ x: x + (panelRight(it) ? 1 : -1) * s.w / 2 / z, y: y + s.h / 2 / z, z: z * breath, piv: Math.max(it.d, .2), k: Math.log(z / z0) * .1, low: s.h / z });
   }
   function moveTo(target, ms, done) { tween = { from: { ...cur }, target, ms: calm() ? 1 : ms, t0: performance.now(), done }; wake(); }
   // הנקודה בתמונה -> הנקודה על המסך
@@ -384,24 +397,26 @@ export async function startRoom({ data, seriesWhen }) {
 
   /* ---------- drawing ---------- */
   const lamp = { box: [0, 0, 1, 1], a: 0 };
+  let skyArt = null, skyEnd = 0, skyFull = 0; // התקרה: עד מתי לצייר אותה, וממתי היא מכסה את כל המסך
   let raf = 0, last = 0, slow = 0, ratio = 1, tick = 0;
   function wake() { if (!raf && !root.hidden && !document.hidden) raf = requestAnimationFrame(frame); }
   function frame(now) {
     raf = 0; const dt = Math.min(now - last, 100); last = now;
     // מכשיר איטי: מורידים רזולוציה במקום לגמגם
     if (dt > 40 && dt < 100) { if (++slow > 40 && ratio > .8) { slow = 0; ratio *= .75; size(); } } else if (slow) slow -= .5;
-    const s = calm() ? 1 : 1 - Math.pow(.004, dt / 1000), T = calm() ? 3 : now / 1000 % 3600; let busy = false;
+    const s = calm() ? 1 : 1 - Math.pow(.004, dt / 1000), T = calm() ? 3 : now / 1000 % 3600; let busy = false; breath = calm() ? 1 : 1.014 + .014 * Math.sin(T * .42);
     if (tween) {
       const k = clamp((now - tween.t0) / tween.ms, 0, 1), e = ease(k), to = tween.target(), f = tween.from;
       for (const p in cur) cur[p] = p === "z" ? f.z * Math.pow(to.z / f.z, e) : mix(f[p], to[p], e);
       fit(cur); busy = true; if (k === 1) { const d = tween.done; tween = null; d?.(); }
     } else { const to = focus ? focusPose(focus) : homePose(); for (const p in cur) { busy ||= Math.abs(to[p] - cur[p]) > .001; cur[p] = mix(cur[p], to[p], s); } }
-    const amp = focus ? 22 : 44, px = calm() ? 0 : -view.mx * amp + Math.sin(T * .31) * amp * .28, py = calm() ? 0 : -view.my * amp * .5 + Math.sin(T * .23 + 1) * amp * .13;
+    const amp = focus ? 22 : 44, px = calm() ? 0 : -view.mx * amp + (Math.sin(T * .37) + .35 * Math.sin(T * .83 + 2)) * amp * .34, py = calm() ? 0 : -view.my * amp * .5 + (Math.sin(T * .29 + 1) + .3 * Math.sin(T * .71)) * amp * .2;
     par.x = mix(par.x, px, s * .6); par.y = mix(par.y, py, s * .6);
     const nt = mood === "night" ? 1 : 0; busy ||= Math.abs(night - nt) > .002; night = mix(night, nt, s * .6);
     gl.uniform2f(U.res, W, H); gl.uniform2f(U.c, cur.x, cur.y); gl.uniform2f(U.off, par.x, par.y); gl.uniform1f(U.z, cur.z); gl.uniform1f(U.piv, cur.piv); gl.uniform1f(U.dolly, cur.k); gl.uniform1f(U.t, T); gl.uniform1f(U.night, night);
     const lit = !focus && hover ? 1 : 0; if (lit) lamp.box = hover.box; busy ||= Math.abs(lamp.a - lit) > .01; lamp.a = mix(lamp.a, lit, s); gl.uniform4f(U.hov, ...lamp.box); gl.uniform1f(U.hovA, lamp.a);
-    gl.drawArrays(gl.TRIANGLES, 0, 3); placeSpots();
+    if (!(skyFull && now > skyFull)) gl.drawArrays(gl.TRIANGLES, 0, 3);
+    placeSpots(); if (skyArt && now < skyEnd) paintSky(T);
     if (!drawerEl.hidden) placeDrawer();
     if (!bookEl.hidden) { spinNow = mix(spinNow, spin, s); busy ||= Math.abs(spinNow - spin) > .05; book3d.style.transform = `rotateX(4deg) rotateY(${spinNow.toFixed(2)}deg)`; }
     if (busy || !calm()) wake();
@@ -476,8 +491,20 @@ export async function startRoom({ data, seriesWhen }) {
   // מסתכלות למעלה: תקרה מלאה במדבקות כוכבים שזוהרות בחושך
   const sky = $(".room-sky", root);
   function lookUp(on) {
-    if (on && !sky.dataset.ready) { sky.dataset.ready = 1; const tall = compact(); sky.width = tall ? 900 : 1920; sky.height = tall ? 1500 : 1080; const px = makeCanvas(1, 1, g => g.drawImage(photo, 700, 2, 150, 4, 0, 0, 1, 1)).getContext("2d").getImageData(0, 0, 1, 1).data, l = px[0] * .3 + px[1] * .59 + px[2] * .11; drawSky(sky.getContext("2d"), sky.width, sky.height, [.37, .30, .47].map((k, i) => (l * .2 + px[i] * .8) * k)); }
+    if (on && !sky.dataset.ready) { sky.dataset.ready = 1; const tall = compact(); sky.width = tall ? 900 : 1920; sky.height = tall ? 1500 : 1080; const px = makeCanvas(1, 1, g => g.drawImage(photo, 700, 2, 150, 4, 0, 0, 1, 1)).getContext("2d").getImageData(0, 0, 1, 1).data, l = px[0] * .3 + px[1] * .59 + px[2] * .11; 
+      let stars; const rgb = [.37, .30, .47].map((k, i) => (l * .2 + px[i] * .8) * k), base = makeCanvas(sky.width, sky.height, (g, w, h) => { stars = drawSky(g, w, h, rgb); });
+      const spark = makeCanvas(128, 128, g => { g.translate(64, 64); const h = g.createRadialGradient(0, 0, 0, 0, 0, 62); h.addColorStop(0, "rgba(240,255,205,.95)"); h.addColorStop(.16, "rgba(190,255,150,.42)"); h.addColorStop(.5, "rgba(120,240,120,.10)"); h.addColorStop(1, "rgba(90,220,120,0)"); g.fillStyle = h; g.fillRect(-64, -64, 128, 128);
+        g.fillStyle = "rgba(245,255,220,.34)"; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(-2.4, 0); g.lineTo(0, -40); g.lineTo(2.4, 0); g.fill(); } });
+      skyArt = { base, spark, stars }; }
+    const now = performance.now(); skyEnd = on ? Infinity : now + 1500; skyFull = on && !compact() ? now + 1500 : 0; if (skyArt) paintSky(3);
     root.classList.toggle("is-up", on);
+  }
+  // התקרה זזה לאט, והמדבקות מנצנצות אחת־אחת
+  function paintSky(T) {
+    const g = sky.getContext("2d"), w = sky.width, h = sky.height, { base, spark, stars } = skyArt, z = 1.05 * breath, dx = clamp(par.x * w / 1500, -w * .022, w * .022), dy = clamp(par.y * w / 1500, -h * .022, h * .022);
+    g.setTransform(z, 0, 0, z, w / 2 * (1 - z) + dx, h / 2 * (1 - z) + dy); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.drawImage(base, 0, 0);
+    if (!calm()) { g.globalCompositeOperation = "lighter"; stars.forEach(([x, y, r], i) => { const a = Math.pow(.5 + .5 * Math.sin(T * (.7 + i * .37 % 1 * .9) + i * 2.4), 5); if (a < .03) return; const R = r * (2.1 + a * 1.5); g.globalAlpha = a * .75; g.drawImage(spark, x - R, y - R * .8, R * 2, R * 1.6); }); }
+    g.setTransform(1, 0, 0, 1, 0, 0);
   }
   let darkFrom = null; // כוכבי התקרה נראים רק בחושך: מכבים את האור כשמסתכלים עליהם, ומחזירים אחר כך
   function lights() { if (darkFrom) { const m = darkFrom; darkFrom = null; setMood(m); } }
