@@ -469,7 +469,7 @@ export async function startRoom({ data, seriesWhen }) {
     if (it.kind === "series" && when.days > 0) { const p = document.createElement("p"); p.className = "room-countdown"; p.textContent = when.days === 1 ? "מחר זה עולה!" : `עוד ${when.days} ימים וזה עולה`; body.prepend(p); }
     body.classList.toggle("no-episodes", !(series.episodes || []).some(e => e.url));
     $("#room-panel-title", root).textContent = c.title;
-    $(".room-panel-nav", root).hidden = !["book", "secret"].includes(it.kind) || items.filter(i => i.kind === it.kind).length < 2;
+    $(".room-panel-nav", root).hidden = it.kind !== "book" || items.filter(i => i.kind === it.kind).length < 2;
     panel.classList.toggle("is-short", it.kind === "secret"); panel.classList.toggle("is-right", panelRight(it));
     restore = () => { marks.forEach((m, i) => { if (m.parentNode) m.replaceWith(c.nodes[i]); }); body.replaceChildren(); restore = null; };
   }

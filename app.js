@@ -402,7 +402,7 @@ init().then(async data => {
     return;
   }
   if (!data) throw new Error("no data");
-  const { startRoom } = await import("./room/room.js?v=5");
+  const { startRoom } = await import("./room/room.js?v=6");
   await startRoom({ data, seriesWhen });
 }).catch(err => {
   // אין תלת־ממד במכשיר הזה? פשוט מציגים את האתר הרגיל
