@@ -16,10 +16,13 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - run: node scripts/watch-series.mjs
+      # הפעלה ידנית ממשיכה לבדוק כל דקה עד שהפרק נמצא (עד 5.5 שעות). הפעלה מתוזמנת בודקת פעם אחת
+      - run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then timeout 330m node scripts/watch-series.mjs --watch 60 || true
+          else node scripts/watch-series.mjs; fi
       - name: Save the episode link
         run: |
           git config user.name "github-actions[bot]"
