@@ -356,13 +356,19 @@
   "series": {
     "title": "הסא״לית",
     "platform": "V1",
-    "status": "coming-soon",
+    "status": "live",
     "tagline": "הסדרה החדשה שלי, מ־31.12 ב־V1",
     "description": "סדרת דרמה חדשה בפרקים קצרים, מ־31.12 באפליקציית V1.",
     "url": "",
     "trailerUrl": "",
     "poster": "",
-    "episodes": [],
+    "episodes": [
+      {
+        "number": 1,
+        "title": "הסא\"לית פרק 1: הרומן הסודי בקריה",
+        "url": "https://www.v-1.co.il/her_command-magazine/2026-m12_w05/shorts-0d378d141f0c2a1034.htm"
+      }
+    ],
     "platformLogo": "assets/v1-logo.jpg",
     "logo": "assets/saalit-logo.webp",
     "themeSong": {
