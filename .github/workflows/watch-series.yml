@@ -1,10 +1,10 @@
-name: Watch for the first episode
+name: Update series episodes
 
-# מחכה לפרק 1 של הסא״לית ב־V1 ומעלה את הקישור לאתר. אחרי שנמצא, אין מה לעשות והבדיקה נגמרת מיד.
+# מוסיף לאתר פרקים חדשים של הסא״לית. ב־V1 פרק חדש עולה ב־18:00, לכן בודקים כמה פעמים בערב ופעם בבוקר.
 on:
   schedule:
-    - cron: "2-59/5 15-21 31 12 *"
-    - cron: "11 */2 1-7 1 *"
+    - cron: "7,22,37,52 15-19 * * *"
+    - cron: "41 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,20 +14,17 @@ concurrency:
   group: watch-series
 
 jobs:
-  watch:
+  update:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      # הפעלה ידנית ממשיכה לבדוק כל דקה עד שהפרק נמצא (עד 5.5 שעות). הפעלה מתוזמנת בודקת פעם אחת
-      - run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then timeout 330m node scripts/watch-series.mjs --watch 60 || true
-          else node scripts/watch-series.mjs; fi
-      - name: Save the episode link
+      - run: node scripts/watch-series.mjs
+      - name: Save new episodes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json
           git diff --cached --quiet && exit 0
-          git commit -m "Series: first episode is live on V1"
+          git commit -m "Series: new episodes from V1"
           git pull --rebase && git push
